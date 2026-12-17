@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { showToast } from '../../composables/useWall';
+import { showToast, wall } from '../../composables/useWall';
 import { api, ApiError, errorText } from '../../lib/api';
-import { keys } from '../../lib/hotkeys';
+import { isMac, keys } from '../../lib/hotkeys';
 import type { Settings, SharedProps } from '../../types';
 
 const page = usePage<SharedProps>();
@@ -117,6 +117,16 @@ async function toggleNotifications(on: boolean): Promise<void> {
                 Izin notifikasi ditolak browser. Ubah lewat pengaturan situs di browser.
             </p>
             <p v-else-if="permission === 'unsupported'" class="note">Browser ini tidak mendukung notifikasi.</p>
+        </section>
+        <section v-if="!isMac" aria-labelledby="set-app">
+            <h2 id="set-app">Aplikasi</h2>
+            <p class="note">
+                Di tab browser biasa, Ctrl+W, Ctrl+T dan Ctrl+N dipakai browser dan tidak sampai ke terminal. Install
+                Term Manager sebagai aplikasi agar semua tombol itu sampai ke sesi.
+            </p>
+            <div v-if="wall.install">
+                <button type="button" class="on" @click="wall.install?.prompt()">Install aplikasi</button>
+            </div>
         </section>
         <section aria-labelledby="set-about">
             <h2 id="set-about">Tentang</h2>

@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch, watchEffect } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import Sidebar from '../components/Sidebar.vue';
+import Palette from '../components/Palette.vue';
 import Toast from '../components/Toast.vue';
 import TopBar from '../components/TopBar.vue';
 import Wall from '../components/Wall.vue';
@@ -17,8 +18,9 @@ import {
     visible,
     wall,
     wallTabs,
+    type InstallPrompt,
 } from '../composables/useWall';
-import { hotkey } from '../lib/hotkeys';
+import { hotkey, isMac } from '../lib/hotkeys';
 import { statusOf } from '../lib/status';
 import type { SharedProps } from '../types';
 
@@ -58,6 +60,11 @@ function onKey(e: KeyboardEvent): void {
     if (!key) return;
 
     switch (key.action) {
+        case 'palette': {
+            e.preventDefault();
+            wall.palette = !wall.palette;
+            return;
+        }
         case 'focus': {
             const s = visible()[key.n - 1];
             if (!s) return;
@@ -110,14 +117,34 @@ function onFullscreen(): void {
     if (!wall.fullscreen) keyboard()?.unlock();
 }
 
+function onInstallable(e: Event): void {
+    e.preventDefault();
+    wall.install = e as InstallPrompt;
+}
+
+function onInstalled(): void {
+    wall.install = null;
+}
+
+// NOTE: outside an installed app, Chrome and Firefox on Linux/Windows keep Ctrl+W for closing the tab; ask before leaving while typing in a session.
+function onLeave(e: BeforeUnloadEvent): void {
+    if (!isMac && wall.focused && !matchMedia('(display-mode: standalone)').matches) e.preventDefault();
+}
+
 onMounted(() => {
     document.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', onFullscreen);
+    window.addEventListener('beforeinstallprompt', onInstallable);
+    window.addEventListener('appinstalled', onInstalled);
+    window.addEventListener('beforeunload', onLeave);
 });
 
 onBeforeUnmount(() => {
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('fullscreenchange', onFullscreen);
+    window.removeEventListener('beforeinstallprompt', onInstallable);
+    window.removeEventListener('appinstalled', onInstalled);
+    window.removeEventListener('beforeunload', onLeave);
 });
 </script>
 
@@ -130,5 +157,6 @@ onBeforeUnmount(() => {
             <slot />
         </main>
         <Toast />
+        <Palette />
     </div>
 </template>

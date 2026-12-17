@@ -5,6 +5,10 @@ import type { Relaunch, Session, Shortcut, View, Workspace } from '../types';
 
 export type Flag = 'fail' | 'alert' | 'done' | 'unread';
 
+export interface InstallPrompt extends Event {
+    prompt(): Promise<void>;
+}
+
 export interface Runtime {
     connected: boolean;
     alive: boolean;
@@ -34,6 +38,8 @@ export const wall = reactive({
     ratio: 0,
     onWall: false,
     notify: false,
+    palette: false,
+    install: null as InstallPrompt | null,
     newShortcut: false,
     toast: null as Toast | null,
 });
@@ -119,6 +125,16 @@ export function maximize(id: string): void {
     wall.focused = id;
     wall.maxed = id;
     if (wall.runtime[id]) wall.runtime[id].flag = null;
+}
+
+export function showSession(s: Session): void {
+    const go = () => {
+        if (!inView(s)) setView(s.workspace_id ?? 'none');
+        if (wall.maxed) maximize(s.id);
+        else focusSession(s.id, true);
+    };
+    if (wall.onWall) go();
+    else router.visit('/?ws=' + (s.workspace_id ?? 'none'), { onSuccess: go });
 }
 
 export function reveal(s: Session): void {
