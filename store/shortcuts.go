@@ -41,18 +41,21 @@ type ShortcutPatch struct {
 	GroupID  *int64
 }
 
-const shortcutColumns = "id, group_id, name, command, cwd, env, keywords, favorite, sort, last_used_at, deleted_at, created_at, updated_at"
+// NOTE: a trashed group keeps its members; they read as ungrouped until the group is restored.
+const shortcutSelect = `select s.id, case when g.deleted_at is null then s.group_id end as group_id, s.name, s.command, s.cwd,
+	s.env, s.keywords, s.favorite, s.sort, s.last_used_at, s.deleted_at, s.created_at, s.updated_at
+	from shortcuts s left join shortcut_groups g on g.id = s.group_id`
 
 func Shortcuts(ctx context.Context) ([]Shortcut, error) {
-	return db.Select[Shortcut](ctx, "select "+shortcutColumns+" from shortcuts where deleted_at is null order by favorite desc, sort, name")
+	return db.Select[Shortcut](ctx, shortcutSelect+" where s.deleted_at is null order by s.favorite desc, s.sort, s.name")
 }
 
 func DeletedShortcuts(ctx context.Context) ([]Shortcut, error) {
-	return db.Select[Shortcut](ctx, "select "+shortcutColumns+" from shortcuts where deleted_at is not null order by deleted_at desc")
+	return db.Select[Shortcut](ctx, shortcutSelect+" where s.deleted_at is not null order by s.deleted_at desc")
 }
 
 func FindShortcut(ctx context.Context, id int64) (Shortcut, error) {
-	return db.SelectOne[Shortcut](ctx, "select "+shortcutColumns+" from shortcuts where id = ? and deleted_at is null", id)
+	return db.SelectOne[Shortcut](ctx, shortcutSelect+" where s.id = ? and s.deleted_at is null", id)
 }
 
 func CreateShortcut(ctx context.Context, f ShortcutFields) (Shortcut, error) {
@@ -129,12 +132,6 @@ func TouchShortcuts(ctx context.Context, ids []int64) error {
 		return nil
 	}
 	_, err := db.Exec(ctx, "update shortcuts set last_used_at = ? where id in (?)", date.Now(ctx), db.In(ids))
-
-	return err
-}
-
-func UngroupShortcuts(ctx context.Context, groupID int64) error {
-	_, err := db.Exec(ctx, "update shortcuts set group_id = null, updated_at = ? where group_id = ?", date.Now(ctx), groupID)
 
 	return err
 }

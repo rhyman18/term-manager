@@ -78,3 +78,20 @@ func TestWorkspaceInputIsValidated(t *testing.T) {
 		t.Fatalf("a trashed shortcut is still listed: %v", got.ShortcutIDs)
 	}
 }
+
+func TestSavingAWorkspaceKeepsTrashedMembers(t *testing.T) {
+	client := tests.SignedIn(t)
+	a := createShortcut(t, client, map[string]any{"name": "a"})
+	b := createShortcut(t, client, map[string]any{"name": "b"})
+	workspace := client.PostJSON(tests.URL("/workspaces"), map[string]any{"name": "W", "shortcut_ids": []int64{a.ID, b.ID}}).AssertCreated().JSON[store.Workspace]()
+
+	client.Delete(tests.URL("/shortcuts/" + itoa(b.ID))).AssertNoContent()
+	client.PutJSON(tests.URL("/workspaces/"+itoa(workspace.ID)), map[string]any{"name": "W", "shortcut_ids": []int64{a.ID}}).
+		AssertOK().AssertJSONPath("shortcut_ids", []any{float64(a.ID)})
+	client.PostJSON(tests.URL("/shortcuts/"+itoa(b.ID)+"/restore"), nil).AssertOK()
+
+	found, err := store.FindWorkspace(client.Context(), workspace.ID)
+	if err != nil || len(found.ShortcutIDs) != 2 {
+		t.Fatalf("workspace after restoring a member = %+v, %v", found, err)
+	}
+}

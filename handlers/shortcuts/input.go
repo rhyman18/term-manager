@@ -68,7 +68,7 @@ func envVars(ctx context.Context, field validation.Field) error {
 			return field.Fail("Nama variabel hanya boleh huruf, angka dan garis bawah, tidak diawali angka.")
 		}
 		if len(value) > 4096 {
-			return field.Fail("Each :attribute value may be at most 4096 bytes.")
+			return field.Fail("Nilai variabel maksimal 4096 byte.")
 		}
 	}
 

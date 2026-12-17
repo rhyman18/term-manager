@@ -107,4 +107,8 @@ func TestDeletingAGroupKeepsItsShortcuts(t *testing.T) {
 	}
 
 	client.PostJSON(tests.URL("/groups/"+itoa(group.ID)+"/restore"), nil).AssertOK().AssertJSONPath("name", "Servers 2")
+	back, err := store.FindShortcut(client.Context(), shortcut.ID)
+	if err != nil || back.GroupID == nil || *back.GroupID != group.ID {
+		t.Fatalf("shortcut after group restore = %+v, %v", back, err)
+	}
 }

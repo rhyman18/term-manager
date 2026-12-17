@@ -7,7 +7,6 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/actions"
 	"app/store"
 )
 
@@ -71,7 +70,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := actions.DeleteGroup(r, id); err != nil {
+	if err := store.SoftDeleteGroup(r, id); err != nil {
 		return web.Fail(err)
 	}
 	slog.InfoContext(r, "groups: moved to trash", "group", id)

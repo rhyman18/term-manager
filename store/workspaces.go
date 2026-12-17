@@ -107,7 +107,7 @@ func RestoreWorkspace(ctx context.Context, id int64) (Workspace, error) {
 }
 
 func setMembers(ctx context.Context, id int64, shortcutIDs []int64) error {
-	if _, err := db.Exec(ctx, "delete from workspace_shortcuts where workspace_id = ?", id); err != nil {
+	if _, err := db.Exec(ctx, "delete from workspace_shortcuts where workspace_id = ? and shortcut_id in (select id from shortcuts where deleted_at is null)", id); err != nil {
 		return err
 	}
 	if len(shortcutIDs) == 0 {
