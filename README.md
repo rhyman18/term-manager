@@ -27,6 +27,7 @@ go mod download && npm ci
 cp .env.example .env
 npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager .
 ./term-manager key:generate
+./term-manager migrate
 ```
 
 ## Run
@@ -42,6 +43,15 @@ Then print the login URL and open it in your browser:
 ```
 
 The app refuses to run as root.
+
+### Update
+
+```bash
+git pull && npm ci && npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager .
+./term-manager migrate
+```
+
+Then restart the server. The start-at-login services below run `migrate --force` on every start, so a restart is enough there.
 
 On Linux and Windows, Chrome and Edge keep Ctrl+W, Ctrl+T and Ctrl+N for the browser tab. Install Term Manager as an app (the install button in Manage › Pengaturan, or the browser's install menu) so those keys reach the terminal. Another option is a Chromium app window: `chromium --app=http://127.0.0.1:7790/`. In Firefox, use fullscreen.
 

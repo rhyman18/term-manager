@@ -7,7 +7,9 @@
     <string>term-manager</string>
     <key>ProgramArguments</key>
     <array>
-        <string>INSTALL_DIR/term-manager</string>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>./term-manager migrate --force &amp;&amp; exec ./term-manager</string>
     </array>
     <key>WorkingDirectory</key>
     <string>INSTALL_DIR</string>

@@ -7,6 +7,7 @@ PartOf=graphical-session.target
 
 [Service]
 WorkingDirectory=INSTALL_DIR
+ExecStartPre=INSTALL_DIR/term-manager migrate --force
 ExecStart=INSTALL_DIR/term-manager
 KillMode=mixed
 TimeoutStopSec=30
