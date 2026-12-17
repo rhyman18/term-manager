@@ -8,7 +8,9 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/handlers/groups"
 	"app/handlers/sessions"
+	"app/handlers/shortcuts"
 	"app/handlers/welcome"
 )
 
@@ -18,6 +20,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(access.Required{}).Group(func(route *routing.Router) {
 		route.Get("/", welcome.Show)
 		route.Get("/ws/sessions/{session}", sessions.Socket).Timeout(0)
+
+		route.Post("/groups", groups.Store)
+		route.Put("/groups/{group}", groups.Update)
+		route.Delete("/groups/{group}", groups.Destroy)
+		route.Post("/groups/{group}/restore", groups.Restore)
+
+		route.Post("/shortcuts", shortcuts.Store)
+		route.Post("/shortcuts/bulk", shortcuts.Bulk)
+		route.Put("/shortcuts/{shortcut}", shortcuts.Update)
+		route.Patch("/shortcuts/{shortcut}", shortcuts.Patch)
+		route.Delete("/shortcuts/{shortcut}", shortcuts.Destroy)
+		route.Post("/shortcuts/{shortcut}/restore", shortcuts.Restore)
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
