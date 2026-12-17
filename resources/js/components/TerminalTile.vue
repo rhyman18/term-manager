@@ -1,0 +1,256 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    IconArrowsMaximize,
+    IconArrowsMinimize,
+    IconLayoutGrid,
+    IconLock,
+    IconPlayerStop,
+    IconRefresh,
+    IconX,
+} from '@tabler/icons-vue';
+import { useTerminal } from '../composables/useTerminal';
+import {
+    closeSessions,
+    focusSession,
+    maximize,
+    moveSession,
+    restartSession,
+    toggleFullscreen,
+    unmaximize,
+    wall,
+} from '../composables/useWall';
+import { keys } from '../lib/hotkeys';
+import { defaultSize } from '../lib/theme';
+import { status } from '../lib/status';
+import type { Session } from '../types';
+
+const props = defineProps<{ session: Session; index: number; total: number; shown: boolean; sfMono: boolean }>();
+
+const el = ref<HTMLElement | null>(null);
+const scr = ref<HTMLElement | null>(null);
+const host = ref<HTMLElement | null>(null);
+const width = ref(0);
+const focin = ref(false);
+const { term, fit, natural, state, opened, resizeTo, onHello } = useTerminal(() => props.session, host, props.sfMono);
+
+const id = computed(() => props.session.id);
+const focused = computed(() => wall.focused === id.value);
+const maxed = computed(() => wall.maxed === id.value);
+const confirming = computed(() => wall.confirm === id.value);
+const st = computed(() => status(props.session, state));
+const scale = computed(() => (natural.w ? width.value / natural.w : 0));
+const hostStyle = computed(() =>
+    maxed.value
+        ? undefined
+        : {
+              width: natural.w + 'px',
+              height: natural.h + 'px',
+              transform: `scale(${scale.value})`,
+              opacity: scale.value ? 1 : 0,
+          },
+);
+const label = computed(() => `${props.session.name}, ${st.value.text}, ${props.index + 1} dari ${props.total}`);
+const workspaceId = computed({
+    get: () => props.session.workspace_id ?? '',
+    set: (v: number | '') => void moveSession(id.value, v === '' ? null : v),
+});
+
+let animTimer = 0;
+let fitTimer = 0;
+const observer = new ResizeObserver(() => {
+    width.value = scr.value?.clientWidth ?? 0;
+    if (maxed.value) {
+        clearTimeout(fitTimer);
+        fitTimer = window.setTimeout(fitNow, 80);
+    }
+});
+
+function fitNow(): void {
+    const dims = fit.proposeDimensions();
+    if (dims && dims.cols > 1 && dims.rows > 1) resizeTo(dims.cols, dims.rows);
+}
+
+function wantedSize(): void {
+    if (!state.alive) return;
+    if (maxed.value) fitNow();
+    else resizeTo(defaultSize.cols, defaultSize.rows);
+}
+
+onHello(wantedSize);
+
+watch(
+    () => [natural.w, natural.h],
+    ([w, h]) => {
+        if (!wall.ratio && w && h && term.cols === defaultSize.cols && term.rows === defaultSize.rows) {
+            wall.ratio = w / h;
+        }
+    },
+);
+
+watch(
+    [focused, opened],
+    ([on, open]) => {
+        if (!open) return;
+        term.options.cursorBlink = on;
+        if (on) term.focus();
+        else term.blur();
+    },
+    { immediate: true },
+);
+
+watch(
+    () => wall.focusAnim,
+    () => {
+        if (!focused.value || maxed.value) return;
+        focin.value = false;
+        void nextTick(() => {
+            focin.value = true;
+            clearTimeout(animTimer);
+            animTimer = window.setTimeout(() => (focin.value = false), 4300);
+        });
+    },
+    { immediate: true },
+);
+
+watch(maxed, async (on) => {
+    await nextTick();
+    wantedSize();
+    if (on || focused.value) term.focus();
+    else el.value?.focus();
+});
+
+onMounted(() => {
+    if (scr.value) observer.observe(scr.value);
+});
+
+onBeforeUnmount(() => {
+    observer.disconnect();
+    clearTimeout(animTimer);
+    clearTimeout(fitTimer);
+});
+
+function onClick(): void {
+    if (maxed.value) return;
+    if (!focused.value) focusSession(id.value, true);
+    else term.focus();
+}
+
+function onDblClick(e: MouseEvent): void {
+    if (maxed.value || (e.target as HTMLElement).closest('button, .tcf, .stopped')) return;
+    maximize(id.value);
+}
+
+function onKey(e: KeyboardEvent): void {
+    if (e.target !== el.value || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onClick();
+    }
+}
+
+function askClose(): void {
+    wall.confirm = id.value;
+    void nextTick(() => document.getElementById('tcf-yes')?.focus());
+}
+
+function cancelClose(): void {
+    wall.confirm = null;
+    el.value?.focus();
+}
+</script>
+
+<template>
+    <div
+        ref="el"
+        v-show="shown || maxed"
+        class="tile"
+        :class="{ foc: focused, focin: focin && focused && !maxed, maxed }"
+        :data-id="session.id"
+        tabindex="0"
+        role="button"
+        :aria-label="label"
+        :aria-keyshortcuts="keys.tileAria"
+        :aria-description="`Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar.`"
+        @click="onClick"
+        @dblclick="onDblClick"
+        @keydown="onKey"
+    >
+        <div v-if="maxed" class="bar">
+            <button type="button" @click.stop="unmaximize()">
+                <IconLayoutGrid class="ic" />Dinding <span class="kbd">{{ keys.maximize }}</span>
+            </button>
+            <span class="title">{{ session.name }}</span>
+            <span class="mono note">{{ session.cwd }}</span>
+            <span class="badge" :style="st.color ? { background: st.color + '22', color: st.color } : undefined">{{
+                st.text
+            }}</span>
+            <select v-model="workspaceId" aria-label="Workspace sesi ini" @click.stop>
+                <option value="">Tanpa workspace</option>
+                <option v-for="w in wall.workspaces" :key="w.id" :value="w.id">{{ w.name }}</option>
+            </select>
+            <span v-if="state.password" class="note"><IconLock class="ic" /> Ketikan tidak dicatat atau disimpan</span>
+            <span class="spacer" />
+            <button type="button" @click.stop="restartSession(session.id)"><IconRefresh class="ic" />Restart</button>
+            <button type="button" @click.stop="closeSessions([session.id], `“${session.name}”`)">
+                <IconPlayerStop class="ic" />Tutup
+            </button>
+            <button type="button" @click.stop="toggleFullscreen()">
+                <component :is="wall.fullscreen ? IconArrowsMinimize : IconArrowsMaximize" class="ic" />
+                {{ wall.fullscreen ? 'Keluar layar penuh' : 'Layar penuh' }}
+            </button>
+        </div>
+        <div ref="scr" class="scr"><div ref="host" class="host" :style="hostStyle" /></div>
+        <div v-if="!maxed" class="umd">
+            <div class="tally" :style="st.color ? { background: st.color } : undefined" />
+            <span class="nm">{{ session.name }}</span>
+            <span class="st" :style="st.color ? { color: st.color } : undefined">{{ st.text }}</span>
+        </div>
+        <div v-if="!maxed" class="tact">
+            <button
+                type="button"
+                :aria-label="`Perbesar ${session.name}`"
+                :title="`Perbesar (klik 2× atau ${keys.maximize})`"
+                @click.stop="maximize(session.id)"
+            >
+                <IconArrowsMaximize class="ic" />
+            </button>
+            <button
+                type="button"
+                class="tx"
+                :aria-label="`Tutup ${session.name}`"
+                title="Tutup sesi"
+                @click.stop="askClose"
+            >
+                <IconX class="ic" />
+            </button>
+        </div>
+        <span class="fhint" aria-hidden="true"
+            >Mengetik ke sesi ini · klik 2× atau {{ keys.maximize }} untuk perbesar · {{ keys.unfocus }} untuk
+            lepas</span
+        >
+        <div v-if="confirming" class="tcf" @click.stop @dblclick.stop @keydown.esc.stop="cancelClose">
+            <strong id="tcf-t">Tutup “{{ session.name }}”?</strong>
+            <span id="tcf-q">Proses di dalamnya ikut dihentikan.</span>
+            <div class="tcr">
+                <button
+                    id="tcf-yes"
+                    type="button"
+                    class="dangerf"
+                    aria-describedby="tcf-t tcf-q"
+                    @click="closeSessions([session.id], `“${session.name}”`)"
+                >
+                    <IconX class="ic" />Ya, tutup
+                </button>
+                <button type="button" @click="cancelClose">Batal</button>
+            </div>
+        </div>
+        <div v-if="session.stopped && !confirming" class="stopped" @click.stop @dblclick.stop>
+            <strong>Berhenti</strong>
+            <span>Server dimulai ulang. Isi terminal sebelumnya tidak ikut kembali.</span>
+            <div class="tcr">
+                <button type="button" @click="restartSession(session.id)"><IconRefresh class="ic" />Mulai lagi</button>
+            </div>
+        </div>
+    </div>
+</template>

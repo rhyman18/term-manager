@@ -27,7 +27,8 @@ func ListSessions(ctx context.Context, sessions *terminals.Manager) ([]store.Ter
 
 	live := sessions.Live()
 	for i := range rows {
-		rows[i].Alive = live[rows[i].ID]
+		alive, known := live[rows[i].ID]
+		rows[i].Alive, rows[i].Stopped = alive, !known
 	}
 
 	return rows, nil
@@ -99,7 +100,7 @@ func RestoreSessions(ctx context.Context, sessions *terminals.Manager) ([]store.
 		if err := store.RestartedTerminalSession(ctx, row.ID); err != nil {
 			return nil, err
 		}
-		row.Alive = true
+		row.Alive, row.Stopped = true, false
 		restored = append(restored, row)
 	}
 	slog.InfoContext(ctx, "sessions: restored", "count", len(restored))

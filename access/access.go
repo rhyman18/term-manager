@@ -33,8 +33,14 @@ func AllowedOrigin(r *web.Request, origin string) bool {
 
 type Required struct{}
 
+func Granted(r *web.Request) bool {
+	granted, _ := r.Session().Get(grantedKey).(bool)
+
+	return granted
+}
+
 func (Required) Handle(r *web.Request, next web.Next) *web.Response {
-	if granted, _ := r.Session().Get(grantedKey).(bool); granted {
+	if Granted(r) {
 		return next(r)
 	}
 

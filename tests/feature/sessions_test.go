@@ -63,12 +63,26 @@ func TestStoppedSessionsRestartAndRestore(t *testing.T) {
 	client.PostJSON(tests.URL("/sessions/"+a.ID+"/restart"), nil).AssertOK().AssertJSONPath("alive", true).AssertJSONPath("id", a.ID)
 
 	restored := client.PostJSON(tests.URL("/sessions/restore"), nil).AssertOK().JSON[[]store.TerminalSession]()
-	if len(restored) != 1 || restored[0].ID != b.ID || !restored[0].Alive {
+	if len(restored) != 1 || restored[0].ID != b.ID || !restored[0].Alive || restored[0].Stopped {
 		t.Fatalf("restored = %+v", restored)
 	}
 	listed, _ := actions.ListSessions(client.Context(), sessions)
 	if len(listed) != 2 || !listed[0].Alive || !listed[1].Alive {
 		t.Fatalf("listed = %+v", listed)
+	}
+}
+
+func TestSessionsFromBeforeARestartAreStoppedUntilRestored(t *testing.T) {
+	client := tests.SignedIn(t)
+	row, err := store.InsertTerminalSession(client.Context(), store.TerminalSession{ID: uuid.New().String(), Name: "Shell"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client.Get(tests.URL("/")).AssertOK().AssertInertia("Dashboard").AssertProp("sessions.0.stopped", true).AssertProp("sessions.0.alive", false)
+	restored := client.PostJSON(tests.URL("/sessions/restore"), nil).AssertOK().JSON[[]store.TerminalSession]()
+	if len(restored) != 1 || restored[0].ID != row.ID || !restored[0].Alive || restored[0].Stopped {
+		t.Fatalf("restored = %+v", restored)
 	}
 }
 

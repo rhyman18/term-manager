@@ -8,10 +8,12 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/handlers/fonts"
 	"app/handlers/groups"
+	"app/handlers/pages"
 	"app/handlers/sessions"
+	"app/handlers/settings"
 	"app/handlers/shortcuts"
-	"app/handlers/welcome"
 	"app/handlers/workspaces"
 )
 
@@ -19,7 +21,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/auth", access.Login)
 
 	route.Middleware(access.Required{}).Group(func(route *routing.Router) {
-		route.Get("/", welcome.Show)
+		route.Get("/", pages.Dashboard)
+		route.Get("/manage", pages.Manage)
+		route.Put("/settings", settings.Update)
+		route.Get("/fonts/sf-mono-terminal.ttf", fonts.SFMono)
 		route.Get("/ws/sessions/{session}", sessions.Socket).Timeout(0)
 		route.Post("/sessions", sessions.Store)
 		route.Post("/sessions/restore", sessions.Restore)

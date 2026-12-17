@@ -7,7 +7,6 @@ import (
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
-	"go.laravel.com/web"
 
 	"app/access"
 	"app/backup"
@@ -15,6 +14,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/handlers/pages"
 	"app/jobs"
 	"app/listeners"
 	"app/resources"
@@ -36,7 +36,7 @@ func Options(sessions *terminals.Manager) laravel.Options {
 			m.Global.Append(access.SecurityHeaders{})
 
 			m.Web.Append(inertia.Middleware{
-				Share:     share,
+				Share:     pages.Share,
 				ErrorPage: "Error",
 			})
 		},
@@ -62,11 +62,4 @@ func Options(sessions *terminals.Manager) laravel.Options {
 
 func configure(cfg *config.Config, env *config.Env) {
 	cfg.Database.URL = databaseURL(cfg.Database.URL)
-}
-
-func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
-	}, nil
 }

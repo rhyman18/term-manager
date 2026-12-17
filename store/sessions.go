@@ -19,6 +19,7 @@ type TerminalSession struct {
 	Position    int64                      `json:"position"`
 	StartedAt   time.Time                  `json:"started_at"`
 	Alive       bool                       `json:"alive" db:"-"`
+	Stopped     bool                       `json:"stopped" db:"-"`
 }
 
 const sessionColumns = "id, shortcut_id, workspace_id, name, command, cwd, env, position, started_at"
