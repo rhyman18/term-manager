@@ -10,7 +10,8 @@
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "vue-tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "test": "vp test"
     },
     "dependencies": {
         "@inertiajs/vite": "^3.11.0",

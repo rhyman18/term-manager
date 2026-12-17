@@ -6,7 +6,8 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import { hotkey, isMac } from '../lib/hotkeys';
 import { defaultSize, fontFamily, fontSize, fontsReady, theme } from '../lib/theme';
-import { refreshSessions, runtime } from './useWall';
+import { notify, refreshSessions, runtime, wall, type Flag } from './useWall';
+import { shellMark, type Marks } from '../lib/status';
 import type { Session } from '../types';
 
 export interface Connection {
@@ -17,8 +18,16 @@ export interface Connection {
 export const connections = new Map<string, Connection>();
 
 const encoder = new TextEncoder();
+// eslint-disable-next-line no-control-regex
+const ansi = /\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-Za-z]/g;
+const rank: Record<Flag, number> = { unread: 1, done: 2, alert: 3, fail: 4 };
 
-export function useTerminal(session: () => Session, host: Ref<HTMLElement | null>, sfMono: boolean) {
+export function useTerminal(
+    session: () => Session,
+    host: Ref<HTMLElement | null>,
+    sfMono: boolean,
+    keywords: () => string[],
+) {
     const id = session().id;
     const state = runtime(id);
     const natural = reactive({ w: 0, h: 0 });
@@ -64,8 +73,44 @@ export function useTerminal(session: () => Session, host: Ref<HTMLElement | null
     let retryTimer = 0;
     let disposed = false;
     let onHello: (cols: number, rows: number) => void = () => {};
+    const marks: Marks = { phase: 'unknown', sawCommand: false, commandAt: 0, promptAt: 0 };
+    const decoder = new TextDecoder();
+    let inputAt = 0;
+
+    function raise(kind: Flag, text: string): void {
+        if (replaying || wall.focused === id || wall.maxed === id) return;
+        if (state.flag && rank[state.flag.kind] > rank[kind]) return;
+        state.flag = { kind, text };
+        if (kind !== 'unread') notify(session(), text);
+    }
+
+    term.parser.registerOscHandler(133, (data) => {
+        const mark = shellMark(marks, data, Date.now(), !replaying);
+        state.phase = marks.phase;
+        if (mark === 'command') {
+            if (!replaying && state.flag?.kind !== 'alert') state.flag = null;
+        } else if (mark) {
+            raise(mark.kind, mark.text);
+        }
+        return true;
+    });
+    term.onBell(() => raise('alert', 'bel berbunyi'));
+    term.onTitleChange((title) => (state.title = title));
+
+    function scan(data: Uint8Array): void {
+        const text = decoder.decode(data, { stream: true });
+        if (marks.phase === 'idle' && Date.now() - Math.max(marks.promptAt, inputAt) > 500)
+            raise('unread', 'output baru');
+        const words = keywords();
+        if (!words.length) return;
+        // shortcut: matches within one WebSocket chunk only, a keyword split across chunks is missed.
+        const plain = text.replace(ansi, '').toLowerCase();
+        const hit = words.find((w) => plain.includes(w));
+        if (hit) raise('alert', `kata kunci: ${hit}`);
+    }
 
     function send(data: string | Uint8Array<ArrayBuffer>): void {
+        inputAt = Date.now();
         if (ws?.readyState === WebSocket.OPEN && !replaying) {
             ws.send(typeof data === 'string' ? encoder.encode(data) : data);
         }
@@ -82,6 +127,7 @@ export function useTerminal(session: () => Session, host: Ref<HTMLElement | null
                 state.alive = msg.alive as boolean;
                 state.code = (msg.code as number | undefined) ?? null;
                 state.password = msg.echo === false;
+                state.phase = marks.phase = 'unknown';
                 replaying = true;
                 snapshotNext = true;
                 term.reset();
@@ -95,9 +141,11 @@ export function useTerminal(session: () => Session, host: Ref<HTMLElement | null
                 state.alive = false;
                 state.code = msg.code as number;
                 state.password = false;
+                if (state.code !== 0) notify(session(), `gagal · exit ${state.code}`);
                 break;
             case 'echo':
                 state.password = msg.on === false;
+                if (state.password && wall.focused !== id && wall.maxed !== id) notify(session(), 'menunggu password');
                 break;
         }
     }
@@ -123,7 +171,7 @@ export function useTerminal(session: () => Session, host: Ref<HTMLElement | null
             }
             const data = new Uint8Array(ev.data as ArrayBuffer);
             if (!snapshotNext) {
-                term.write(data);
+                term.write(data, () => scan(data));
                 return;
             }
             snapshotNext = false;

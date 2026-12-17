@@ -3,11 +3,16 @@ import { router } from '@inertiajs/vue3';
 import { api, errorText } from '../lib/api';
 import type { Relaunch, Session, Shortcut, View, Workspace } from '../types';
 
+export type Flag = 'fail' | 'alert' | 'done' | 'unread';
+
 export interface Runtime {
     connected: boolean;
     alive: boolean;
     code: number | null;
     password: boolean;
+    phase: 'unknown' | 'idle' | 'running';
+    flag: { kind: Flag; text: string } | null;
+    title: string;
 }
 
 interface Toast {
@@ -27,6 +32,8 @@ export const wall = reactive({
     confirm: null as string | null,
     dragging: null as string | null,
     ratio: 0,
+    onWall: false,
+    notify: false,
     newShortcut: false,
     toast: null as Toast | null,
 });
@@ -43,8 +50,12 @@ export function animate(mutate: () => void): Promise<void> {
     return animator(mutate);
 }
 
+export function blank(alive: boolean): Runtime {
+    return { connected: false, alive, code: null, password: false, phase: 'unknown', flag: null, title: '' };
+}
+
 export function runtime(id: string): Runtime {
-    wall.runtime[id] ??= { connected: false, alive: true, code: null, password: false };
+    wall.runtime[id] ??= blank(true);
     return wall.runtime[id];
 }
 
@@ -96,6 +107,7 @@ export function setView(view: View): void {
 
 export function focusSession(id: string | null, anim = false): void {
     wall.focused = id;
+    if (id && wall.runtime[id]) wall.runtime[id].flag = null;
     if (id && anim) wall.focusAnim++;
 }
 
@@ -106,6 +118,37 @@ export function maximize(id: string): void {
     wall.confirm = null;
     wall.focused = id;
     wall.maxed = id;
+    if (wall.runtime[id]) wall.runtime[id].flag = null;
+}
+
+export function reveal(s: Session): void {
+    if (wall.onWall) {
+        maximize(s.id);
+        return;
+    }
+    router.visit('/?ws=' + (s.workspace_id ?? 'none'), { onSuccess: () => maximize(s.id) });
+}
+
+function watched(s: Session): boolean {
+    return (
+        document.visibilityState === 'visible' &&
+        document.hasFocus() &&
+        wall.onWall &&
+        inView(s) &&
+        (!wall.maxed || wall.maxed === s.id)
+    );
+}
+
+export function notify(s: Session, body: string): void {
+    if (!wall.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted' || watched(s)) {
+        return;
+    }
+    const n = new Notification(s.name, { body, tag: s.id });
+    n.onclick = () => {
+        window.focus();
+        reveal(s);
+        n.close();
+    };
 }
 
 export async function unmaximize(): Promise<void> {

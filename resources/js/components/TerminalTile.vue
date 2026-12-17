@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import {
     IconArrowsMaximize,
     IconArrowsMinimize,
@@ -23,7 +24,7 @@ import {
 import { keys } from '../lib/hotkeys';
 import { defaultSize } from '../lib/theme';
 import { status } from '../lib/status';
-import type { Session } from '../types';
+import type { Session, SharedProps } from '../types';
 
 const props = defineProps<{ session: Session; index: number; total: number; shown: boolean; sfMono: boolean }>();
 
@@ -32,7 +33,20 @@ const scr = ref<HTMLElement | null>(null);
 const host = ref<HTMLElement | null>(null);
 const width = ref(0);
 const focin = ref(false);
-const { term, fit, natural, state, opened, resizeTo, onHello } = useTerminal(() => props.session, host, props.sfMono);
+const page = usePage<SharedProps>();
+const keywords = computed(() =>
+    [page.props.shortcuts.find((s) => s.id === props.session.shortcut_id)?.keywords, page.props.settings.alert_keywords]
+        .join(',')
+        .split(',')
+        .map((w) => w.trim().toLowerCase())
+        .filter(Boolean),
+);
+const { term, fit, natural, state, opened, resizeTo, onHello } = useTerminal(
+    () => props.session,
+    host,
+    props.sfMono,
+    () => keywords.value,
+);
 
 const id = computed(() => props.session.id);
 const focused = computed(() => wall.focused === id.value);
@@ -203,7 +217,7 @@ function cancelClose(): void {
         <div ref="scr" class="scr"><div ref="host" class="host" :style="hostStyle" /></div>
         <div v-if="!maxed" class="umd">
             <div class="tally" :style="st.color ? { background: st.color } : undefined" />
-            <span class="nm">{{ session.name }}</span>
+            <span class="nm" :title="state.title || undefined">{{ session.name }}</span>
             <span class="st" :style="st.color ? { color: st.color } : undefined">{{ st.text }}</span>
         </div>
         <div v-if="!maxed" class="tact">

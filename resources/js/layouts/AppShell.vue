@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, watch, watchEffect } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import Sidebar from '../components/Sidebar.vue';
 import Toast from '../components/Toast.vue';
@@ -19,6 +19,7 @@ import {
     wallTabs,
 } from '../composables/useWall';
 import { hotkey } from '../lib/hotkeys';
+import { statusOf } from '../lib/status';
 import type { SharedProps } from '../types';
 
 const page = usePage<SharedProps & { view?: string }>();
@@ -34,6 +35,12 @@ watch(
     (list) => (wall.workspaces = list ?? []),
     { immediate: true },
 );
+watchEffect(() => {
+    wall.onWall = onWall.value;
+    wall.notify = !!page.props.settings?.notifications;
+    const n = wall.sessions.filter((s) => statusOf(s).color).length;
+    document.title = (n ? `(${n}) ` : '') + (page.props.name || 'Term Manager');
+});
 watch(
     () => (onWall.value ? page.props.view : undefined),
     (view) => {
