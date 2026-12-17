@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import {
+    IconArrowUp,
     IconCheck,
     IconFolder,
     IconFolderOff,
@@ -180,6 +181,7 @@ function startRename(g: Group): void {
 }
 
 async function rename(g: Group): Promise<void> {
+    if (renaming.value !== g.id) return;
     const name = renameText.value.trim();
     renaming.value = null;
     if (!name || name === g.name) return;
@@ -189,6 +191,19 @@ async function rename(g: Group): Promise<void> {
     } catch (err) {
         showToast(errorText(err));
     }
+}
+
+async function raiseGroup(i: number): Promise<void> {
+    const list = [...props.groups];
+    [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    try {
+        await Promise.all(
+            list.map((g, k) => (g.sort === k ? null : api('PUT', `/groups/${g.id}`, { name: g.name, sort: k }))),
+        );
+    } catch (err) {
+        showToast(errorText(err));
+    }
+    reload();
 }
 
 async function removeGroup(g: Group): Promise<void> {
@@ -228,7 +243,7 @@ async function removeGroup(g: Group): Promise<void> {
                 ><span class="n">{{ count(f.key) }}</span>
             </button>
             <div class="gh">Grup</div>
-            <div v-for="g in groups" :key="g.id" class="grp">
+            <div v-for="(g, i) in groups" :key="g.id" class="grp">
                 <input
                     v-if="renaming === g.id"
                     :id="`gr-${g.id}`"
@@ -257,6 +272,15 @@ async function removeGroup(g: Group): Promise<void> {
                         @click="startRename(g)"
                     >
                         <IconPencil class="ic" />
+                    </button>
+                    <button
+                        v-if="i > 0"
+                        type="button"
+                        class="ghost gx"
+                        :aria-label="`Naikkan grup ${g.name}`"
+                        @click="raiseGroup(i)"
+                    >
+                        <IconArrowUp class="ic" />
                     </button>
                     <button type="button" class="ghost gx" :aria-label="`Hapus grup ${g.name}`" @click="removeGroup(g)">
                         <IconTrash class="ic" />
@@ -297,6 +321,11 @@ async function removeGroup(g: Group): Promise<void> {
                         aria-label="Cari shortcut"
                     />
                 </label>
+                <select v-model="sort" aria-label="Urutkan shortcut">
+                    <option value="name">Urut nama</option>
+                    <option value="used">Terakhir dipakai</option>
+                    <option value="created">Terbaru dibuat</option>
+                </select>
                 <span class="cnt">{{ rows.length }} dari {{ all.length }}</span>
             </div>
             <div class="tscroll">

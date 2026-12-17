@@ -96,8 +96,7 @@ const all = computed<Item[]>(() => {
             label: 'Shortcut baru',
             sub: '',
             run: () => {
-                wall.newShortcut = true;
-                router.visit('/manage?tab=shortcuts');
+                router.visit('/manage?tab=shortcuts', { onSuccess: () => (wall.newShortcut = true) });
             },
         },
         {
@@ -130,7 +129,7 @@ const items = computed<Item[]>(() => {
         return all.value.filter((x) => (seen[x.group] = (seen[x.group] ?? 0) + 1) <= caps[x.group]);
     }
 
-    return all.value
+    const top = all.value
         .map((x) => {
             const label = score(q, x.label);
             return { x, rank: label >= 0 ? label : x.sub.toLowerCase().includes(q) ? 3 : -1 };
@@ -139,6 +138,9 @@ const items = computed<Item[]>(() => {
         .sort((a, b) => a.rank - b.rank)
         .slice(0, 14)
         .map((r) => r.x);
+    const order = [...new Set(top.map((x) => x.group))];
+
+    return top.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
 });
 
 const groups = computed(() => {

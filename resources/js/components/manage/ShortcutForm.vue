@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { IconX } from '@tabler/icons-vue';
 import { api, ApiError, errorText } from '../../lib/api';
 import type { Group, Shortcut } from '../../types';
@@ -40,7 +40,10 @@ async function submit(): Promise<void> {
     const env = parseEnv(form.env);
     errors.value = typeof env === 'string' ? { env } : {};
     if (!form.name.trim()) errors.value.name = 'Nama wajib diisi.';
-    if (Object.keys(errors.value).length) return;
+    if (Object.keys(errors.value).length) {
+        focusInvalid();
+        return;
+    }
 
     saving.value = true;
     try {
@@ -57,12 +60,21 @@ async function submit(): Promise<void> {
         } else {
             errors.value = { name: errorText(err) };
         }
+        focusInvalid();
     } finally {
         saving.value = false;
     }
 }
 
+function focusInvalid(): void {
+    void nextTick(() => document.querySelector<HTMLElement>('.side [aria-invalid="true"]')?.focus());
+}
+
+const opener = document.activeElement as HTMLElement | null;
 onMounted(() => nameInput.value?.focus());
+onBeforeUnmount(() => {
+    if (opener?.isConnected) opener.focus();
+});
 </script>
 
 <template>

@@ -41,8 +41,7 @@ function openTab(id: number): void {
 }
 
 function newShortcut(): void {
-    wall.newShortcut = true;
-    router.visit('/manage?tab=shortcuts');
+    router.visit('/manage?tab=shortcuts', { onSuccess: () => (wall.newShortcut = true) });
 }
 </script>
 
