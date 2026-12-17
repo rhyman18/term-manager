@@ -211,7 +211,7 @@ function cancelClose(): void {
         role="button"
         :aria-pressed="wall.mode ? picked : undefined"
         :aria-label="label"
-        :aria-keyshortcuts="maxed ? keys.tileAria.split(' ')[0] : keys.tileAria"
+        :aria-keyshortcuts="wall.mode ? undefined : maxed ? keys.tileAria.split(' ')[0] : keys.tileAria"
         :aria-description="
             wall.mode
                 ? 'Enter atau klik untuk mencentang.'

@@ -19,9 +19,8 @@ const attention = computed(() => wall.sessions.filter((s) => ['password', 'alert
             <IconAlertTriangle class="ic" />{{ attention.length }} perlu perhatian
         </button>
         <button type="button" class="search" aria-haspopup="dialog" @click="wall.palette = true">
-            <IconSearch class="ic" />Cari sesi, shortcut, workspace, atau aksi<span class="kbd">{{
-                keys.palette
-            }}</span>
+            <IconSearch class="ic" /><span class="sl">Cari sesi, shortcut, workspace, atau aksi</span
+            ><span class="kbd">{{ keys.palette }}</span>
         </button>
         <button
             type="button"

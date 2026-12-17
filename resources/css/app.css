@@ -375,6 +375,7 @@
     }
     .app button.search {
         flex: 1;
+        min-width: 0;
         max-width: 520px;
         margin: 0 auto;
         padding: 8px 12px;
@@ -385,6 +386,10 @@
     }
     .search .kbd {
         margin-left: auto;
+    }
+    .search .sl {
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .app button.chip {
         border: 0;
@@ -461,8 +466,13 @@
         gap: 8px;
         align-items: center;
     }
-    .grid {
+    .wtabs,
+    .empty,
+    .grid,
+    .bcbar {
         min-width: 820px;
+    }
+    .grid {
         display: grid;
         grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
         gap: 5px;
@@ -833,7 +843,11 @@
         inset: 0;
         display: flex;
         flex-direction: column;
+        overflow-x: auto;
         background: var(--color-shell);
+    }
+    .mgr > * {
+        min-width: 852px;
     }
     .mhd {
         display: flex;
