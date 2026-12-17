@@ -10,14 +10,34 @@ const asking = ref(false);
 const command = ref('');
 const error = ref('');
 
-const picked = computed(() => wall.sessions.filter((s) => wall.picked.has(s.id)));
+const picked = computed(() => visible().filter((s) => wall.picked.has(s.id)));
 const password = computed(() => picked.value.filter((s) => wall.runtime[s.id]?.password));
+const targets = computed(() => (password.value.length ? password.value : picked.value));
 const closeMode = computed(() => wall.mode === 'close');
 
 watch(
     () => [wall.mode, wall.picked.size],
     () => (asking.value = false),
 );
+watch(
+    () => password.value.length,
+    (n, was) => {
+        if (was && !n) command.value = '';
+    },
+);
+watch(
+    () => wall.mode,
+    (mode) =>
+        void nextTick(() =>
+            document.querySelector<HTMLElement>(mode === 'broadcast' ? '#bc-input' : '.bcbar .qb')?.focus(),
+        ),
+    { immediate: true },
+);
+
+function idle(s: Session): boolean {
+    const r = wall.runtime[s.id];
+    return !!r && !s.stopped && r.alive && !r.password && r.phase === 'idle';
+}
 
 function pick(f: (s: Session) => boolean): void {
     wall.picked = new Set(
@@ -40,7 +60,11 @@ function cancel(): void {
 async function close(): Promise<void> {
     const ids = picked.value.map((s) => s.id);
     if (!ids.length) return;
-    if (await closeSessions(ids)) setMode(null);
+    if (!(await closeSessions(ids))) return;
+    setMode(null);
+    await nextTick();
+    if (!document.activeElement || document.activeElement === document.body)
+        document.getElementById('add-tile')?.focus();
 }
 
 function send(): void {
@@ -53,15 +77,15 @@ function send(): void {
         error.value = 'Tulis perintah dulu.';
         return;
     }
+    const list = targets.value;
     let sent = 0;
-    for (const s of picked.value) {
-        const c = connections.get(s.id);
-        if (!c || s.stopped || !wall.runtime[s.id]?.alive) continue;
-        c.send(command.value + '\r');
-        sent++;
+    for (const s of list) {
+        if (s.stopped || !wall.runtime[s.id]?.alive) continue;
+        if (connections.get(s.id)?.send(command.value + '\r')) sent++;
     }
     command.value = '';
-    showToast(sent ? `Terkirim ke ${sent} sesi.` : 'Tidak ada sesi aktif yang dipilih.');
+    if (!sent) showToast('Tidak ada sesi aktif yang dipilih.');
+    else showToast(sent < list.length ? `Terkirim ke ${sent} dari ${list.length} sesi.` : `Terkirim ke ${sent} sesi.`);
 }
 </script>
 
@@ -84,7 +108,7 @@ function send(): void {
             >
                 Gagal &amp; selesai
             </button>
-            <button type="button" class="ghost qb" @click="pick((s) => statusOf(s).kind === 'idle')">Idle</button>
+            <button type="button" class="ghost qb" @click="pick(idle)">Idle</button>
             <button v-if="picked.length" type="button" class="ghost qb" @click="pick(() => false)">Kosongkan</button>
             <div v-if="closeMode" class="cls">
                 <template v-if="asking">
@@ -112,7 +136,7 @@ function send(): void {
             </div>
         </div>
         <template v-if="!closeMode">
-            <label for="bc-input" class="bcl">Kirim ke {{ picked.length }} sesi</label>
+            <label for="bc-input" class="bcl">Kirim ke {{ targets.length }} sesi</label>
             <input
                 id="bc-input"
                 v-model="command"
@@ -124,13 +148,13 @@ function send(): void {
                 @input="error = ''"
                 @keydown.enter="send"
             />
-            <span id="bc-e" class="ferr">{{ error }}</span>
+            <span id="bc-e" class="ferr" role="alert">{{ error }}</span>
             <button type="button" class="on" @click="send"><IconSend class="ic" />Kirim</button>
             <div v-if="password.length" class="warn">
                 <IconLock class="ic" />
                 <span
-                    >{{ password.map((s) => s.name).join(', ') }} sedang meminta password sudo. Yang Anda ketik akan
-                    terkirim sebagai password.</span
+                    >{{ password.map((s) => s.name).join(', ') }} sedang meminta password sudo. Yang Anda ketik hanya
+                    dikirim ke sesi tersebut, sebagai password.</span
                 >
             </div>
         </template>

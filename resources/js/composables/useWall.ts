@@ -294,7 +294,8 @@ export async function launchShortcut(s: Shortcut, onWall: boolean): Promise<void
     const row = await startSession(s, ws);
     if (!row) return;
     if (onWall) {
-        focusSession(row.id, true);
+        if (wall.maxed) maximize(row.id);
+        else focusSession(row.id, true);
         return;
     }
     showToast(`“${s.name}” berjalan di ${workspaceName(ws)}.`, {

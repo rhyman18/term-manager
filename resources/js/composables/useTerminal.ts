@@ -12,7 +12,7 @@ import type { Session } from '../types';
 
 export interface Connection {
     term: Terminal;
-    send(data: string): void;
+    send(data: string): boolean;
 }
 
 export const connections = new Map<string, Connection>();
@@ -75,13 +75,14 @@ export function useTerminal(
     let onHello: (cols: number, rows: number) => void = () => {};
     const marks: Marks = { phase: 'unknown', sawCommand: false, commandAt: 0, promptAt: 0 };
     const decoder = new TextDecoder();
-    let inputAt = 0;
+    let actedAt = 0;
+    let echoLine = false;
 
     function raise(kind: Flag, text: string): void {
-        if (replaying || wall.focused === id || wall.maxed === id) return;
+        if (replaying) return;
         if (state.flag && rank[state.flag.kind] > rank[kind]) return;
-        state.flag = { kind, text };
         if (kind !== 'unread') notify(session(), text);
+        if (wall.focused !== id && wall.maxed !== id) state.flag = { kind, text };
     }
 
     term.parser.registerOscHandler(133, (data) => {
@@ -99,25 +100,35 @@ export function useTerminal(
 
     function scan(data: Uint8Array): void {
         const text = decoder.decode(data, { stream: true });
-        if (marks.phase === 'idle' && Date.now() - Math.max(marks.promptAt, inputAt) > 500)
+        if (marks.phase === 'idle' && Date.now() - Math.max(marks.promptAt, actedAt) > 500)
             raise('unread', 'output baru');
+        let plain = text.replace(ansi, '').toLowerCase();
+        // NOTE: the shell echoes a line sent with Enter; skip it so a keyword in the command itself is not an alert.
+        if (echoLine) {
+            const i = plain.indexOf('\n');
+            echoLine = i < 0;
+            plain = i < 0 ? '' : plain.slice(i + 1);
+        }
         const words = keywords();
         if (!words.length) return;
         // shortcut: matches within one WebSocket chunk only, a keyword split across chunks is missed.
-        const plain = text.replace(ansi, '').toLowerCase();
         const hit = words.find((w) => plain.includes(w));
         if (hit) raise('alert', `kata kunci: ${hit}`);
     }
 
-    function send(data: string | Uint8Array<ArrayBuffer>): void {
-        inputAt = Date.now();
-        if (ws?.readyState === WebSocket.OPEN && !replaying) {
-            ws.send(typeof data === 'string' ? encoder.encode(data) : data);
-        }
+    function send(data: string | Uint8Array<ArrayBuffer>): boolean {
+        actedAt = Date.now();
+        if (ws?.readyState !== WebSocket.OPEN || replaying) return false;
+        if (typeof data === 'string' && data.includes('\r')) echoLine = true;
+        ws.send(typeof data === 'string' ? encoder.encode(data) : data);
+        return true;
     }
 
     function resizeTo(cols: number, rows: number): void {
-        if (cols !== term.cols || rows !== term.rows) term.resize(cols, rows);
+        if (cols !== term.cols || rows !== term.rows) {
+            actedAt = Date.now();
+            term.resize(cols, rows);
+        }
         if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'resize', cols, rows }));
     }
 
@@ -145,7 +156,7 @@ export function useTerminal(
                 break;
             case 'echo':
                 state.password = msg.on === false;
-                if (state.password && wall.focused !== id && wall.maxed !== id) notify(session(), 'menunggu password');
+                if (state.password) notify(session(), 'menunggu password');
                 break;
         }
     }

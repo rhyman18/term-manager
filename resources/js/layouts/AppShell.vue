@@ -11,6 +11,7 @@ import {
     keyboard,
     maximize,
     parseView,
+    setMode,
     setView,
     syncSessions,
     toggleMode,
@@ -47,9 +48,25 @@ watchEffect(() => {
 watch(
     () => (onWall.value ? page.props.view : undefined),
     (view) => {
-        if (view !== undefined) wall.view = parseView(view);
+        if (view === undefined) return;
+        const next = parseView(view);
+        if (next === wall.view) return;
+        wall.view = next;
+        wall.picked.clear();
+        wall.focused = null;
+        wall.confirm = null;
+        wall.maxed = null;
     },
     { immediate: true },
+);
+watch(onWall, (on) => {
+    if (!on && wall.mode) setMode(null);
+});
+watch(
+    () => wall.maxed,
+    () => {
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    },
 );
 
 function tile(id: string): HTMLElement | null {
@@ -58,7 +75,7 @@ function tile(id: string): HTMLElement | null {
 
 function onKey(e: KeyboardEvent): void {
     const key = hotkey(e);
-    if (!key) return;
+    if (!key || (wall.palette && key.action !== 'palette')) return;
 
     switch (key.action) {
         case 'broadcast': {
@@ -89,7 +106,7 @@ function onKey(e: KeyboardEvent): void {
             return;
         }
         case 'tab': {
-            if (!onWall.value || wall.maxed) return;
+            if (!onWall.value || wall.maxed || e.target instanceof HTMLInputElement) return;
             const tabs = wallTabs().map((t) => t.key);
             const i = tabs.indexOf(wall.view);
             e.preventDefault();

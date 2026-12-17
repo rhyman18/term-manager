@@ -37,13 +37,7 @@ const missing = computed(() => {
     if (!w) return 0;
     const live = new Set(
         wall.sessions
-            .filter(
-                (s) =>
-                    s.workspace_id === w.id &&
-                    !s.stopped &&
-                    statusOf(s).kind !== 'fail' &&
-                    statusOf(s).kind !== 'exited',
-            )
+            .filter((s) => s.workspace_id === w.id && !s.stopped && (wall.runtime[s.id]?.alive ?? s.alive))
             .map((s) => s.shortcut_id),
     );
     const known = new Set(page.props.shortcuts.map((s) => s.id));

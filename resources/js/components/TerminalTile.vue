@@ -193,7 +193,11 @@ function cancelClose(): void {
         :aria-pressed="wall.mode ? picked : undefined"
         :aria-label="label"
         :aria-keyshortcuts="keys.tileAria"
-        :aria-description="`Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar.`"
+        :aria-description="
+            wall.mode
+                ? 'Enter atau klik untuk mencentang.'
+                : `Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar.`
+        "
         @click="onClick"
         @dblclick="onDblClick"
         @keydown="onKey"
