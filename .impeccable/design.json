@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T10:56:23+00:00",
+  "title": "Design System: Term Manager",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Tally Blue",
+        "tonalRamp": [
+          "#0b1a26",
+          "#16324a",
+          "#1b2a37",
+          "#2f4a60",
+          "#4a86b3",
+          "#67b5ed",
+          "#82c3f1",
+          "#c9e5f9"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell Graphite",
+        "tonalRamp": [
+          "#06080b",
+          "#0d1015",
+          "#12151c",
+          "#191d27",
+          "#222731",
+          "#2f3644",
+          "#99a3ae",
+          "#e0e0e0"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail Graphite",
+        "tonalRamp": [
+          "#06080b",
+          "#0d1015",
+          "#12151c",
+          "#191d27",
+          "#222731",
+          "#2f3644",
+          "#99a3ae",
+          "#e0e0e0"
+        ]
+      },
+      "wall": {
+        "role": "neutral",
+        "displayName": "Wall Black",
+        "tonalRamp": [
+          "#06080b",
+          "#0d1015",
+          "#12151c",
+          "#191d27",
+          "#222731",
+          "#2f3644",
+          "#99a3ae",
+          "#e0e0e0"
+        ]
+      },
+      "term": {
+        "role": "neutral",
+        "displayName": "Clear Dark Screen",
+        "tonalRamp": [
+          "#06080b",
+          "#0d1015",
+          "#12151c",
+          "#191d27",
+          "#222731",
+          "#2f3644",
+          "#99a3ae",
+          "#e0e0e0"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "row-line": {
+        "role": "neutral",
+        "displayName": "Row Line"
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field Well"
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line"
+      },
+      "raised-line": {
+        "role": "neutral",
+        "displayName": "Raised Line"
+      },
+      "umd": {
+        "role": "neutral",
+        "displayName": "UMD Black"
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Overlay Graphite"
+      },
+      "overlay-line": {
+        "role": "neutral",
+        "displayName": "Overlay Line"
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Foreground"
+      },
+      "fg-soft": {
+        "role": "neutral",
+        "displayName": "Soft Foreground"
+      },
+      "fg2": {
+        "role": "neutral",
+        "displayName": "Secondary Text"
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "Ink on Blue"
+      },
+      "current": {
+        "role": "neutral",
+        "displayName": "Current Navy"
+      },
+      "current-line": {
+        "role": "neutral",
+        "displayName": "Current Navy Line"
+      },
+      "sel": {
+        "role": "neutral",
+        "displayName": "Selection Navy"
+      },
+      "highlight": {
+        "role": "neutral",
+        "displayName": "Highlight"
+      },
+      "fail": {
+        "role": "status",
+        "displayName": "Fail Red",
+        "tonalRamp": [
+          "#1a0b09",
+          "#2a1715",
+          "#3a1f1d",
+          "#5a2b26",
+          "#b45648",
+          "#df6c5a",
+          "#f08a7a",
+          "#ffd2ca"
+        ]
+      },
+      "fail-text": {
+        "role": "status",
+        "displayName": "Fail Red Text"
+      },
+      "on-fail": {
+        "role": "status",
+        "displayName": "Ink on Red"
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn Yellow",
+        "tonalRamp": [
+          "#2a2312",
+          "#4a3e1e",
+          "#6e5c2c",
+          "#9a8445",
+          "#c4ac62",
+          "#e5c872",
+          "#efd99a",
+          "#f8efd2"
+        ]
+      },
+      "done": {
+        "role": "status",
+        "displayName": "Done Green",
+        "tonalRamp": [
+          "#11200f",
+          "#1e3a20",
+          "#2f5a33",
+          "#4c8550",
+          "#6caa71",
+          "#79be7e",
+          "#9fd2a3",
+          "#d8eeda"
+        ]
+      },
+      "unread": {
+        "role": "status",
+        "displayName": "Unread Blue"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Manage page title only."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Brand, maximized-tile title, panel and section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default chrome text, nav rows, table cells."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, field labels, notes."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Sentence-case section and group heads, kbd hints."
+      },
+      "label": {
+        "displayName": "Monitor Label",
+        "purpose": "Session name on the UMD strip; condensed, monitors only."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commands, folders, cwd, broadcast input."
+      },
+      "terminal": {
+        "displayName": "Terminal",
+        "purpose": "xterm content; 12px on macOS, 13px elsewhere."
+      }
+    },
+    "shadows": [
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px #67b5ed, 0 0 0 6px #67b5ed24",
+        "purpose": "Focused tile ring with a soft halo."
+      },
+      {
+        "name": "palette-drop",
+        "value": "0 20px 50px -20px #000",
+        "purpose": "Command palette dialog over a #05070ab3 backdrop."
+      },
+      {
+        "name": "toast-drop",
+        "value": "0 12px 30px -12px #000",
+        "purpose": "Bottom toast."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Focus pulse (0.34s) and FLIP tile reorder (220ms)."
+      },
+      {
+        "name": "screen-brightness",
+        "value": "filter 0.25s ease",
+        "purpose": "Tile hover brighten (1.12) and sibling dim (0.68)."
+      },
+      {
+        "name": "tool-fade",
+        "value": "opacity 0.15s",
+        "purpose": "Tile tool buttons reveal."
+      },
+      {
+        "name": "focus-hint",
+        "value": "4.2s ease forwards",
+        "purpose": "Focus hint slides in and fades out; static under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "min-width",
+        "value": "1100px"
+      },
+      {
+        "name": "checked",
+        "value": "1920px"
+      },
+      {
+        "name": "checked-large",
+        "value": "2560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default bordered translucent button with a Tabler stroke icon.",
+      "html": "<button class=\"ds-btn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6L6 18M6 6l12 12\"/></svg>Batal</button>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-btn{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--font-sans);color:var(--color-fg);padding:7px 10px;border-radius:6px;border:1px solid var(--color-hair);background:#ffffff08;cursor:pointer;white-space:nowrap}.ds-btn:hover{background:#ffffff14}.ds-btn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-btn svg{width:16px;height:16px;stroke-width:1.75}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Neutral raised main action of a view; never blue.",
+      "html": "<button class=\"ds-btn ds-btn-pri\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 14L21 3M21 3l-6.5 18a.55 .55 0 0 1 -1 0L10 14l-7-3.5a.55 .55 0 0 1 0-1L21 3\"/></svg>Kirim</button>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-btn{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--font-sans);color:var(--color-fg);padding:7px 10px;border-radius:6px;border:1px solid var(--color-hair);background:#ffffff08;cursor:pointer;white-space:nowrap}.ds-btn:hover{background:#ffffff14}.ds-btn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-btn svg{width:16px;height:16px;stroke-width:1.75}.ds-btn-pri{background:#222731;border-color:#2f3644}.ds-btn-pri:hover{background:#2a303c}"
+    },
+    {
+      "name": "On-state Toggle",
+      "kind": "button",
+      "refersTo": "button-on",
+      "description": "Accent fill only while a mode toggle is on (Broadcast, Tutup sesi).",
+      "html": "<button class=\"ds-btn ds-btn-on\" aria-pressed=\"true\">Selesai broadcast</button>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-btn{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--font-sans);color:var(--color-fg);padding:7px 10px;border-radius:6px;border:1px solid var(--color-hair);background:#ffffff08;cursor:pointer;white-space:nowrap}.ds-btn:hover{background:#ffffff14}.ds-btn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-btn svg{width:16px;height:16px;stroke-width:1.75}.ds-btn-on{background:var(--color-accent);border-color:var(--color-accent);color:#0b1a26}.ds-btn-on:hover{background:#82c3f1}"
+    },
+    {
+      "name": "Danger Confirm",
+      "kind": "button",
+      "refersTo": "button-danger-fill",
+      "description": "Red fill only for the final destructive confirm.",
+      "html": "<button class=\"ds-btn ds-btn-dangerf\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6L6 18M6 6l12 12\"/></svg>Ya, tutup</button>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-btn{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--font-sans);color:var(--color-fg);padding:7px 10px;border-radius:6px;border:1px solid var(--color-hair);background:#ffffff08;cursor:pointer;white-space:nowrap}.ds-btn:hover{background:#ffffff14}.ds-btn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-btn svg{width:16px;height:16px;stroke-width:1.75}.ds-btn-dangerf{background:var(--color-fail);border-color:var(--color-fail);color:#1a0b09}.ds-btn-dangerf:hover{background:#e8806f}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed field well; the box border turns blue on focus.",
+      "html": "<label class=\"ds-sbox\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M21 21l-6-6\"/></svg><input placeholder=\"Cari nama, command, folder\"></label>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-sbox{display:flex;align-items:center;gap:8px;max-width:420px;background:#0b0d12;border:1px solid #2a303c;border-radius:6px;padding:0 10px;color:var(--color-fg2)}.ds-sbox svg{width:16px;height:16px}.ds-sbox:focus-within{border-color:var(--color-accent)}.ds-sbox input{flex:1;border:0;background:none;padding:7px 0;font:13px/1.35 var(--font-sans);color:var(--color-fg);caret-color:var(--color-accent);outline:none}.ds-sbox input::placeholder{color:#7d8792}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Rail page nav with counts and an attention dot; current item in navy.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nb\" aria-current=\"page\" href=\"#\">Dinding<span class=\"ds-dot\"></span><span class=\"ds-n\">4</span></a><a class=\"ds-nb\" href=\"#\">Manage</a><a class=\"ds-more\" href=\"#\">Semua workspace (3)</a></nav>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-nav{display:flex;flex-direction:column;gap:1px;width:228px;background:var(--color-rail);padding:10px;font:13px/1.3 var(--font-sans)}.ds-nb,.ds-more{display:flex;align-items:center;padding:8px;border-radius:6px;color:#cfd5dc;text-decoration:none}.ds-nb:hover,.ds-more:hover{background:#ffffff0d}.ds-nb:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-nb[aria-current=page]{background:#1b2a37;color:#fff}.ds-dot{width:7px;height:7px;border-radius:50%;background:var(--color-fail);margin-left:auto}.ds-n{margin-left:8px;color:var(--color-fg2);font-size:12px;font-variant-numeric:tabular-nums}.ds-more{color:var(--color-accent);font-size:12.5px;padding:6px}"
+    },
+    {
+      "name": "Workspace Tab",
+      "kind": "chip",
+      "refersTo": "workspace-tab",
+      "description": "Pill tab: name, tally dot when attention is needed, tabular count.",
+      "html": "<div class=\"ds-wtl\"><button class=\"ds-wt\" aria-selected=\"true\">Semua <span class=\"ds-dot\"></span><span class=\"ds-n\">4</span></button><button class=\"ds-wt\">chii dev <span class=\"ds-n\">1</span></button></div>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-wtl{display:flex;gap:4px;background:var(--color-wall);padding:12px}.ds-wt{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--font-sans);border:1px solid var(--color-hair);border-radius:999px;padding:6px 11px;color:#cfd5dc;background:#ffffff06;cursor:pointer}.ds-wt:hover{background:#ffffff14}.ds-wt:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-wt[aria-selected=true]{background:#1b2a37;border-color:#2f4a60;color:#fff}.ds-dot{width:7px;height:7px;border-radius:50%;background:var(--color-fail)}.ds-n{color:var(--color-fg2);font-weight:400;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "description": "Top-bar attention chip: status color at 13% fill with colored text.",
+      "html": "<button class=\"ds-chip ds-fail\">1 gagal</button> <button class=\"ds-chip ds-warn\">1 perlu perhatian</button>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-chip{border:0;padding:5px 9px;border-radius:999px;font:500 12px/1 var(--font-sans);cursor:pointer}.ds-chip:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.ds-fail{background:#df6c5a22;color:#f08a7a}.ds-warn{background:#e5c87222;color:var(--color-warn)}"
+    },
+    {
+      "name": "Monitor Tile with UMD Strip",
+      "kind": "custom",
+      "refersTo": "umd-strip",
+      "description": "Signature: square terminal screen, 28px strip, 10px tally, condensed name, status word.",
+      "html": "<div class=\"ds-wallbg\"><div class=\"ds-tile\" tabindex=\"0\"><div class=\"ds-scr\"><pre>$ npm run dev\nready on :5173</pre></div><div class=\"ds-umd\"><span class=\"ds-tally\"></span><span class=\"ds-nm\">chii dev</span><span class=\"ds-st\">gagal · exit 1</span></div></div></div>",
+      "css": ":host{--color-shell:#12151c;--color-rail:#0d1015;--color-wall:#06080b;--color-hair:#222731;--color-term:#191d27;--color-fg:#e0e0e0;--color-fg2:#99a3ae;--color-accent:#67b5ed;--color-sel:#16324a;--color-fail:#df6c5a;--color-warn:#e5c872;--color-done:#79be7e;--font-sans:system-ui,-apple-system,\"Segoe UI\",Ubuntu,Cantarell,\"Noto Sans\",sans-serif;--font-label:\"Avenir Next Condensed\",\"Roboto Condensed\",\"Ubuntu Sans\",\"Ubuntu Condensed\",\"Noto Sans\",\"DejaVu Sans Condensed\",\"Arial Narrow\",sans-serif;--font-mono:\"SF Mono\",\"SFMono-Regular\",Menlo,\"JetBrains Mono\",\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace} .ds-wallbg{background:var(--color-wall);padding:16px}.ds-tile{width:360px;background:var(--color-term);cursor:pointer}.ds-tile:focus-visible{outline:none;box-shadow:0 0 0 2px var(--color-accent),0 0 0 6px #67b5ed24}.ds-scr{aspect-ratio:1.92;overflow:hidden;transition:filter .25s ease}.ds-tile:hover .ds-scr{filter:brightness(1.12)}.ds-scr pre{margin:0;padding:4px;font:9px/1.2 var(--font-mono);color:#e0e0e0}.ds-umd{display:flex;align-items:stretch;height:28px;background:#0c0e13;border-top:1px solid #000}.ds-tile:focus-visible .ds-umd{background:#16222d}.ds-tally{width:10px;flex:none;background:var(--color-fail)}.ds-nm{flex:1;padding:0 8px;font:condensed 500 16px/28px var(--font-label);color:var(--color-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-st{font:12px/28px var(--font-sans);padding-right:9px;color:var(--color-fail);font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Multiviewer",
+    "overview": "Term Manager is a broadcast control-room monitor wall for shells. Every session is a live feed: a scaled 120×30 xterm.js screen sitting square on a near-black wall, captioned by an under-monitor display (UMD) strip with a condensed name, a status word and a tally light. The chrome around it is graphite, quiet and dense, built for a 24\" or 27\" monitor glanced at all day beside an editor and then driven by keyboard.\n\nCalm is the default state. Chrome carries no chroma at all; color appears only when a session has something to say (failed, waiting for a password, done, new output) or when the user has focused or selected something. The terminal is the content, so tiles get the brightest surface (the \"Clear Dark\" terminal background) and everything else steps down into darker graphite.\n\nThe world rejects two things explicitly: the rounded SaaS dashboard card and the neon-green hacker costume (no glow, no glitch, no green-on-black). UI copy is Indonesian; the session status words `idle` and `run` stay English by user decision.",
+    "keyCharacteristics": [
+      "Three-tone graphite shell (rail darkest-but-one, top bar and pages mid, wall darkest) separated by 1px hairlines, not shadows.",
+      "Square tiles on a 5px gutter, each with a 28px UMD strip and a 10px tally light.",
+      "Blue (#67b5ed) means focus, selection or an on-state; it is never a call-to-action fill.",
+      "Status chroma is the only other color: red, yellow, green, blue.",
+      "System UI type for chrome, a condensed face only on monitor labels, monospace for commands and paths.",
+      "Desktop-only density: the app holds a 1100px minimum width and scrolls sideways below it."
+    ],
+    "rules": [
+      {
+        "name": "The Tally Rule",
+        "body": "Chroma on screen means a session state or the user's own focus or selection. A chrome element that is colored without either is a defect.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Blue CTA Rule",
+        "body": "Blue is never a call-to-action fill. The primary action is the neutral raised button; blue fills only real on-states (Broadcast on, Tutup sesi mode on) and the selected-tile check.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lit Screen Rule",
+        "body": "Tiles are the lightest surface (term) on the darkest one (wall). Never place chrome lighter than a terminal on the wall.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed Means Monitor Rule",
+        "body": "The condensed label face names a monitor (tile strip, new-session tile, drag ghost). It does not appear in navigation, headings or buttons.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Every count and status number uses `font-variant-numeric: tabular-nums` so tallies don't jitter as they change.",
+        "section": "typography"
+      },
+      {
+        "name": "The Dim Not Lift Rule",
+        "body": "Tiles never gain shadow on hover. Hover brightens the screen (`brightness(1.12)`); a focused tile dims its siblings (`brightness(0.68)`) instead of raising itself.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep chrome achromatic: shell, rail, wall, hairline and the white-alpha fills (3%, 5%, 8%) carry every non-status surface.",
+      "Do light a tally (tile strip, tab dot, nav dot, chip) only for a real status: red failed, yellow warning or password, green done, blue new output.",
+      "Do pair every status color with text (status word, chip label, `aria-label` or visually hidden text); status is never color-only.",
+      "Do use the neutral `pri` button for the main action of a view and the `on` style only for toggles that are currently on.",
+      "Do keep tiles square, borderless and 5px apart, each with its 28px UMD strip.",
+      "Do show focus with the 2px blue ring (outline offset 2px for controls, box-shadow ring for tiles).",
+      "Do write UI copy in Indonesian, keeping `idle` and `run` in English.",
+      "Do check every surface at 1920 and 2560px wide."
+    ],
+    "donts": [
+      "Don't fill a call-to-action with accent blue.",
+      "Don't round tiles or put them in cards; radius belongs to chrome only.",
+      "Don't use neon green, glows, scanlines or glitch effects; the terminal palette is \"Clear Dark\" from `theme.ts` and nowhere else restyles terminals.",
+      "Don't use the condensed label face outside monitor labels.",
+      "Don't lift tiles with shadows on hover; brighten or dim them.",
+      "Don't add a mobile layout; below 1100px the page scrolls sideways."
+    ]
+  }
+}
