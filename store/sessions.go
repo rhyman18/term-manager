@@ -43,6 +43,23 @@ func InsertTerminalSession(ctx context.Context, s TerminalSession) (TerminalSess
 	return FindTerminalSession(ctx, s.ID)
 }
 
+func FindTerminalSessions(ctx context.Context, ids []string) ([]TerminalSession, error) {
+	return db.Select[TerminalSession](ctx, "select "+sessionColumns+" from terminal_sessions where id in (?) order by position, started_at", db.In(ids))
+}
+
+func UpdateTerminalSession(ctx context.Context, id, name string, setWorkspace bool, workspaceID *int64) (TerminalSession, error) {
+	if _, err := FindTerminalSession(ctx, id); err != nil {
+		return TerminalSession{}, err
+	}
+	if _, err := db.Exec(ctx,
+		"update terminal_sessions set name = coalesce(nullif(?, ''), name), workspace_id = case when ? then ? else workspace_id end where id = ?",
+		name, setWorkspace, workspaceID, id); err != nil {
+		return TerminalSession{}, err
+	}
+
+	return FindTerminalSession(ctx, id)
+}
+
 func RestartedTerminalSession(ctx context.Context, id string) error {
 	_, err := db.Exec(ctx, "update terminal_sessions set started_at = ? where id = ?", date.Now(ctx), id)
 

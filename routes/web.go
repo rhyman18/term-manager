@@ -21,6 +21,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(access.Required{}).Group(func(route *routing.Router) {
 		route.Get("/", welcome.Show)
 		route.Get("/ws/sessions/{session}", sessions.Socket).Timeout(0)
+		route.Post("/sessions", sessions.Store)
+		route.Post("/sessions/restore", sessions.Restore)
+		route.Post("/sessions/close", sessions.Close)
+		route.Patch("/sessions/{session}", sessions.Update)
+		route.Post("/sessions/{session}/restart", sessions.Restart)
 
 		route.Post("/groups", groups.Store)
 		route.Put("/groups/{group}", groups.Update)

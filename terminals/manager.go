@@ -20,6 +20,7 @@ const (
 
 var (
 	ErrNotFound = errors.New("terminals: session not found")
+	ErrNoDir    = errors.New("terminals: working directory does not exist")
 	errExited   = errors.New("terminals: session has exited")
 	errClosed   = errors.New("terminals: manager is shutting down")
 	errRunning  = errors.New("terminals: session is still running")
@@ -137,6 +138,14 @@ func (m *Manager) Kill(id string) error {
 	return nil
 }
 
+func (m *Manager) KillMany(ids []string) {
+	var wg sync.WaitGroup
+	for _, id := range ids {
+		wg.Go(func() { _ = m.Kill(id) })
+	}
+	wg.Wait()
+}
+
 func (m *Manager) Shutdown() {
 	m.mu.Lock()
 	m.closed = true
@@ -149,7 +158,9 @@ func (m *Manager) Shutdown() {
 		wg.Go(s.kill)
 	}
 	wg.Wait()
-	slog.Info("terminals: all sessions stopped", "count", len(sessions))
+	if len(sessions) > 0 {
+		slog.Info("terminals: all sessions stopped", "count", len(sessions))
+	}
 }
 
 func (m *Manager) reserve(id string) error {
@@ -179,7 +190,7 @@ func (m *Manager) workDir(dir string) (string, error) {
 
 	info, err := os.Stat(dir)
 	if err != nil || !info.IsDir() {
-		return "", fmt.Errorf("terminals: working directory %q does not exist", dir)
+		return "", fmt.Errorf("%w: %s", ErrNoDir, dir)
 	}
 
 	return dir, nil

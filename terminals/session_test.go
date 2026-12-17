@@ -291,3 +291,22 @@ func TestSpawnRejectsAMissingDirectory(t *testing.T) {
 		t.Fatal("spawned in a missing directory")
 	}
 }
+
+func TestKillManyStopsSessionsInParallel(t *testing.T) {
+	m, _ := testManager(t, shellPath(t, "zsh"))
+	var ids []string
+	for i := range 3 {
+		s := spawn(t, m, Spec{ID: "stubborn-" + strconv.Itoa(i), Command: "trap '' HUP; sleep 1000"})
+		expectOutput(t, s, "\x1b]133;C")
+		ids = append(ids, s.ID)
+	}
+
+	began := time.Now()
+	m.KillMany(ids)
+	if took := time.Since(began); took > 5*time.Second {
+		t.Fatalf("killing 3 stubborn sessions took %s", took)
+	}
+	if len(m.Live()) != 0 {
+		t.Fatalf("sessions left: %v", m.Live())
+	}
+}
