@@ -77,6 +77,7 @@ export function useTerminal(
     const decoder = new TextDecoder();
     let actedAt = 0;
     let echoLine = false;
+    let replayFail: string | null = null;
 
     function raise(kind: Flag, text: string): void {
         if (replaying) return;
@@ -89,8 +90,10 @@ export function useTerminal(
         const mark = shellMark(marks, data, Date.now(), !replaying);
         state.phase = marks.phase;
         if (mark === 'command') {
+            replayFail = null;
             if (!replaying && state.flag?.kind !== 'alert') state.flag = null;
         } else if (mark) {
+            if (mark.kind === 'fail') replayFail = mark.text;
             raise(mark.kind, mark.text);
         }
         return true;
@@ -140,6 +143,7 @@ export function useTerminal(
                 state.password = msg.echo === false;
                 state.phase = marks.phase = 'unknown';
                 replaying = true;
+                replayFail = null;
                 snapshotNext = true;
                 term.reset();
                 term.resize(msg.cols as number, msg.rows as number);
@@ -188,6 +192,8 @@ export function useTerminal(
             snapshotNext = false;
             term.write(data, () => {
                 replaying = false;
+                if (replayFail && !state.flag && wall.focused !== id && wall.maxed !== id)
+                    state.flag = { kind: 'fail', text: replayFail };
                 onHello(term.cols, term.rows);
             });
         };
