@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/backup"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -50,6 +51,8 @@ func Options(sessions *terminals.Manager) laravel.Options {
 		Schedule:  commands.Schedule,
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
+
+		Ticks: []laravel.Tick{backup.Tick},
 
 		Services: laravel.BuildServices(func(env *config.Env, app *laravel.App) services.Services {
 			return services.New(env, app, sessions)

@@ -1,10 +1,12 @@
 package tests
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
 
+	laravel "go.laravel.com"
 	"go.laravel.com/laraveltest"
 
 	"app/access"
@@ -13,34 +15,18 @@ import (
 )
 
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
-	with = append([]laraveltest.Option{
-		laraveltest.Env(map[string]string{
-			"APP_ENV":              "testing",
-			"APP_URL":              "http://127.0.0.1:7790",
-			"DATABASE_URL":         "sqlite::memory:",
-			"APP_DEBUG":            "true",
-			"BCRYPT_ROUNDS":        "4",
-			"BROADCAST_CONNECTION": "discard",
-			"CACHE_STORE":          "memory",
-			"FEATURE_STORE":        "memory",
-			"INERTIA_SSR":          "false",
-			"MAIL_MAILER":          "log",
-			"OTEL_SDK_DISABLED":    "true",
-			"QUEUE_CONNECTION":     "sync",
-			"SEARCH_ENGINE":        "database",
-			"SERVER_PORT":          "7790",
-			"SESSION_DRIVER":       "memory",
-			"SMS_SENDER":           "log",
-			"WORKFLOW_STORE":       "memory",
-		}),
-		laraveltest.RefreshDatabase,
-	}, with...)
+	with = append([]laraveltest.Option{laraveltest.Env(env(nil)), laraveltest.RefreshDatabase}, with...)
 
-	base := append(os.Environ(), "HOME="+t.TempDir(), "SHELL=/bin/sh")
-	sessions := terminals.NewManager(base, filepath.Join(t.TempDir(), "shell"))
-	t.Cleanup(sessions.Shutdown)
+	return laraveltest.New(t, options(t), with...)
+}
 
-	return laraveltest.New(t, bootstrap.Options(sessions), with...)
+// NOTE: SQLite cannot VACUUM inside the transaction RefreshDatabase wraps
+// each test in, so backup tests use a migrated file of their own instead.
+func WithDatabaseFile(t testing.TB, path string) *laraveltest.Client {
+	client := laraveltest.New(t, options(t), laraveltest.Env(env(map[string]string{"DATABASE_URL": "sqlite://" + path})))
+	client.Command("migrate").AssertSuccessful()
+
+	return client
 }
 
 func URL(path string) string {
@@ -56,4 +42,37 @@ func SignedIn(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	client.Get(login).AssertOK()
 
 	return client
+}
+
+func options(t testing.TB) laravel.Options {
+	base := append(os.Environ(), "HOME="+t.TempDir(), "SHELL=/bin/sh")
+	sessions := terminals.NewManager(base, filepath.Join(t.TempDir(), "shell"))
+	t.Cleanup(sessions.Shutdown)
+
+	return bootstrap.Options(sessions)
+}
+
+func env(extra map[string]string) map[string]string {
+	env := map[string]string{
+		"APP_ENV":              "testing",
+		"APP_URL":              "http://127.0.0.1:7790",
+		"DATABASE_URL":         "sqlite::memory:",
+		"APP_DEBUG":            "true",
+		"BCRYPT_ROUNDS":        "4",
+		"BROADCAST_CONNECTION": "discard",
+		"CACHE_STORE":          "memory",
+		"FEATURE_STORE":        "memory",
+		"INERTIA_SSR":          "false",
+		"MAIL_MAILER":          "log",
+		"OTEL_SDK_DISABLED":    "true",
+		"QUEUE_CONNECTION":     "sync",
+		"SEARCH_ENGINE":        "database",
+		"SERVER_PORT":          "7790",
+		"SESSION_DRIVER":       "memory",
+		"SMS_SENDER":           "log",
+		"WORKFLOW_STORE":       "memory",
+	}
+	maps.Copy(env, extra)
+
+	return env
 }
