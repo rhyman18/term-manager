@@ -80,7 +80,7 @@ export function useTerminal(
     let failNext = 0;
 
     function viewed(): boolean {
-        return wall.focused === id || wall.maxed === id;
+        return wall.active && wall.onWall && (wall.focused === id || wall.maxed === id);
     }
 
     function ack(): void {
@@ -95,7 +95,11 @@ export function useTerminal(
         else if (kind === 'fail') ack();
     }
 
-    watch(viewed, (now) => now && ack());
+    watch(viewed, (now) => {
+        if (!now) return;
+        ack();
+        state.flag = null;
+    });
 
     term.parser.registerOscHandler(133, (data) => {
         const mark = shellMark(marks, data, Date.now(), !replaying);

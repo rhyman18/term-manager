@@ -41,6 +41,7 @@ export const wall = reactive({
     closeAsk: null as string | null,
     ratio: 0,
     onWall: false,
+    active: document.visibilityState === 'visible' && document.hasFocus(),
     notify: false,
     palette: false,
     install: null as InstallPrompt | null,
@@ -49,6 +50,13 @@ export const wall = reactive({
     newShortcut: false,
     toast: null as Toast | null,
 });
+
+function trackActive(): void {
+    wall.active = document.visibilityState === 'visible' && document.hasFocus();
+}
+document.addEventListener('visibilitychange', trackActive);
+window.addEventListener('focus', trackActive);
+window.addEventListener('blur', trackActive);
 
 let animator: (mutate: () => void) => Promise<void> = async (mutate) => mutate();
 let toastTimer = 0;
@@ -192,13 +200,7 @@ export function reveal(s: Session): void {
 }
 
 function watched(s: Session): boolean {
-    return (
-        document.visibilityState === 'visible' &&
-        document.hasFocus() &&
-        wall.onWall &&
-        inView(s) &&
-        (!wall.maxed || wall.maxed === s.id)
-    );
+    return wall.active && wall.onWall && inView(s) && (!wall.maxed || wall.maxed === s.id);
 }
 
 export function notify(s: Session, body: string): void {
