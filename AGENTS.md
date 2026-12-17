@@ -1,48 +1,78 @@
-# Laravel for Go Application
+# Term Manager
 
-This is a full-stack Laravel for Go application with an Inertia + React + TypeScript + Tailwind frontend.
+Term Manager is a localhost web app that replaces many terminal tabs for a single developer. Every shell runs in a real PTY in the background, and the browser shows all sessions as a wall of live xterm.js thumbnails. Sessions can be maximized, organized into workspaces, and started from saved shortcuts. Read `PRODUCT.md` for product truth, `DESIGN.md` for the visual system (written at the end of the first build), and `.impeccable/surfaces/` for per-screen direction.
+
+Stack: Laravel for Go v0.4.0 (beta, pinned) + Inertia v3 + Vue 3 + TypeScript + Tailwind 4 + Vite Plus, creack/pty, coder/websocket, xterm.js 6, SQLite. The server targets macOS and Linux (amd64/arm64); Windows only through WSL2.
 
 ## Project Layout
 
-- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services.
-- `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
-- `handlers/` — Request handler packages organized by resource.
-- `models/` — Database models (and `CurrentUser`).
-- `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
-- `commands/` — Console commands and scheduled tasks.
-- `jobs/` — Queued jobs.
-- `events/` & `listeners/` — Application events and listeners.
-- `database/` — Migrations, seeders, and factories.
-- `resources/js/pages/` — Inertia React page components.
-- `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
+- `main.go` — snapshots the process environment before Laravel loads `.env`, refuses to run as root, and builds the terminal manager.
+- `bootstrap/app.go` — application options: routes, middleware, drivers, migrations, commands, schedule, services. `bootstrap/database.go` resolves the SQLite path.
+- `routes/web.go` — every route (pages, JSON endpoints, WebSocket). There are no API or broadcast routes.
+- `handlers/<resource>/` — thin HTTP handlers: validate, call an action or store, respond.
+- `actions/` — business operations that span tables or terminals (launch a workspace, close sessions, restore).
+- `store/` — raw, parameterized SQL per table (`store/shortcuts.go`, …). The only place that talks to the database.
+- `access/` — host allowlist, token login, auth middleware, security headers.
+- `terminals/` — PTY sessions, replay ring buffer, OSC 133 and mode scanner, echo (sudo) watcher, WebSocket endpoint, shell integration scripts in `terminals/shell/`. OS-specific code lives in `*_darwin.go` / `*_linux.go`.
+- `backup/` — daily `VACUUM INTO` backups.
+- `commands/` — console commands (`token`) and the schedule.
+- `database/migrations/` — forward-only migrations.
+- `resources/js/` — `pages/` (Inertia pages), `layouts/`, `components/`, `composables/`, `lib/` (`api.ts`, `theme.ts`, `hotkeys.ts`).
+- `tests/feature/` — HTTP feature tests using `tests.New(t)` (in-memory SQLite).
+- `deploy/` — macOS LaunchAgent and Linux systemd user unit.
 
 ## Commands
 
-- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
-- Vet Go: `go vet ./...`
-- Format Go: `gofmt -w .`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Install: `go mod download && npm ci`
+- Dev server (Air + Vite): `npm run dev`. Air restarts kill every PTY session, so never verify shutdown, exit codes or WebSocket `exit` messages under it.
+- Build and run the real binary: `npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager . && ./term-manager`
+- Print the login URL: `./term-manager token`
+- Go tests: `go test ./...` (`go test -race ./...` before committing; filter with `-run`, e.g. `go test ./terminals -run TestEcho`)
+- Linux compile gate (run from macOS before every Go commit): `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./... && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...`
+- Vet / format Go: `go vet ./...`, `gofmt -w .`
+- Frontend: `npm run types:check` (vue-tsc), `npm run check` (Vite Plus lint + format), `npm run build`
+- Framework docs for the installed version: `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`
+
+The server listens on `127.0.0.1:7790` (`SERVER_HOST`, `SERVER_PORT`). Data lives in `~/.term-manager/term-manager.sqlite` unless `DATABASE_URL` is set.
+
+## Hard Rules
+
+- Never run `migrate:fresh`, `db:wipe` or destructive SQL against the real database. Tests use in-memory SQLite through `tests/tests.go`; keep it that way.
+- Never log, print or store PTY input (it carries passwords), session environments, the login token, cookies, or `.env` values.
+- Session shells get their environment from the snapshot taken in `main.go` before `laravel.Run`, filtered by `terminals.cleanEnv`. Never pass `os.Environ()` after startup to a shell: it contains `APP_KEY`.
+- Bind only to `127.0.0.1`. Keep the host allowlist, the token check (`subtle.ConstantTimeCompare`), the WebSocket Origin check (reject empty Origin) and the CSP in place.
+- The app refuses to run as root.
+- Raw SQL only with placeholders, never string-built values. Shortcuts, groups and workspaces are soft-deleted (`deleted_at`).
+- `~/.term-manager/` is 0700 and the database file 0600.
+
+## Terminal and Platform Rules
+
+- Every file in `terminals/` carries `//go:build darwin || linux`. Use `github.com/creack/pty` v1.1.24, never `/v2`.
+- Do ioctls on the PTY master (termios, `TIOCGPGRP`, window size) through `ptmx.SyscallConn().Control`. Never call `ptmx.Fd()` after start: it turns the fd blocking.
+- Kill with SIGHUP to the foreground process group only when `pgrp > 1 && pgrp != pid`, then the session group, then SIGKILL after 3 s.
+- The read loop treats `io.EOF`, `syscall.EIO` and `os.ErrClosed` as a normal end.
+- Shell integration emits OSC 133 (`A` prompt, `C` command start, `D;<exit>` command end) for zsh, bash and fish. Other shells run without it.
+- Browser hotkeys come from `resources/js/lib/hotkeys.ts`: ⌘ on macOS, Ctrl+Shift on Linux/Windows. Never claim a bare Ctrl+letter or Alt+letter from the terminal, and avoid Ctrl+Shift+P/T/N/W/Q.
 
 ## Conventions
 
-- Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel PHP or other Go frameworks—use the `writing-laravel-go-apps` skill to locate and read the exact Markdown docs for the installed `go.laravel.com` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's authorization policy alongside the model (or in `policies/` if the project uses one), and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
-- Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+- Check the installed Laravel for Go docs before using a framework API; never guess from Laravel PHP or other Go frameworks. Use the skills in `.agents/skills/` for framework areas.
+- Handler → action → store layering; keep handlers thin. Match sibling files before adding code.
+- Idiomatic Go: explicit error checks, early returns, `slog` with context (session id, pid, exit code), no panics in request flow; goroutines that touch PTYs recover.
+- Vue 3 `<script setup lang="ts">`, typed props matching the Go props, Inertia persistent layout for the shell, xterm `Terminal` objects wrapped in `markRaw`.
+- Tailwind v4 tokens live in `resources/css/app.css`; no `tailwind.config.js`.
+- No comments unless crucial, and then only tagged: `NOTE`, `TODO`, `FIXME`, `BUG`, `XXX`, `HACK`, `OPTIMIZE`, `REVIEW`, or `shortcut: <limit>, <when to upgrade>`.
+- Conventional Commits, one commit per feature or fix, only after its tests and build pass. Do not push unless asked.
 
-## Skills
+## UI Rules
 
-Load the relevant skill under `.agents/skills/` when working on these areas:
+- Read `PRODUCT.md` and `DESIGN.md` before changing UI. Calm graphite chrome; color only for status and focus.
+- Terminal palette "Clear Dark" is defined in `resources/js/lib/theme.ts`; do not restyle terminals elsewhere.
+- UI copy is Indonesian.
+- Check UI changes in a browser at 1920 and 2560 px wide.
 
-- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
-- `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
-- `validation-and-input` — Typed request bodies (`r.Validate`), query structs (`r.Query`), `validation.For` rules, and custom rules.
-- `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
-- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
-- `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
-- `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+## Before Committing
+
+1. `go test -race ./...` and the Linux compile gate.
+2. `npm run types:check && npm run check && npm run build` when frontend files changed.
+3. For UI changes, look at the page in a browser.
