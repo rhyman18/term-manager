@@ -9,7 +9,8 @@
     <array>
         <string>/bin/sh</string>
         <string>-c</string>
-        <string>./term-manager migrate --force &amp;&amp; exec ./term-manager</string>
+        <!-- NOTE: a failed migration exits 0 so KeepAlive does not rerun it every 10 s; the error stays in the log, like systemd giving up after its start limit. -->
+        <string>./term-manager migrate --force || exit 0; exec ./term-manager</string>
     </array>
     <key>WorkingDirectory</key>
     <string>INSTALL_DIR</string>
