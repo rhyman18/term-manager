@@ -1,9 +1,7 @@
 package bootstrap
 
 import (
-	"errors"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -48,11 +46,11 @@ func databaseURL(url string) string {
 }
 
 func restrictFile(path string) {
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o600)
-	if errors.Is(err, fs.ErrNotExist) {
-		slog.Error("database: the directory of DATABASE_URL does not exist", "path", path)
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		slog.Error("database: cannot create the directory of DATABASE_URL", "path", path, "error", err)
 		return
 	}
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o600)
 	if err != nil {
 		slog.Error("database: cannot open the database file", "path", path, "error", err)
 		return
