@@ -1,6 +1,6 @@
 # Term Manager
 
-Term Manager is a localhost web app that replaces many terminal tabs for a single developer. Every shell runs in a real PTY in the background, and the browser shows all sessions as a wall of live xterm.js thumbnails. Sessions can be maximized, organized into workspaces, and started from saved shortcuts. Read `PRODUCT.md` for product truth, `DESIGN.md` for the visual system (written at the end of the first build), and `.impeccable/surfaces/` for per-screen direction.
+Term Manager is a localhost web app that replaces many terminal tabs for a single developer. Every shell runs in a real PTY in the background, and the browser shows all sessions as a wall of live xterm.js thumbnails. Sessions can be maximized, organized into workspaces, and started from saved shortcuts. Read `PRODUCT.md` for product truth, `DESIGN.md` for the visual system, `.impeccable/surfaces/` for per-screen direction, and `README.md` for install and start-at-login steps per OS.
 
 Stack: Laravel for Go v0.4.0 (beta, pinned) + Inertia v3 + Vue 3 + TypeScript + Tailwind 4 + Vite Plus, creack/pty, coder/websocket, xterm.js 6, SQLite. The server targets macOS and Linux (amd64/arm64); Windows only through WSL2.
 
@@ -17,7 +17,7 @@ Stack: Laravel for Go v0.4.0 (beta, pinned) + Inertia v3 + Vue 3 + TypeScript + 
 - `backup/` — daily `VACUUM INTO` backups.
 - `commands/` — console commands (`token`) and the schedule.
 - `database/migrations/` — forward-only migrations.
-- `resources/js/` — `pages/` (Inertia pages), `layouts/`, `components/`, `composables/`, `lib/` (`api.ts`, `theme.ts`, `hotkeys.ts`).
+- `resources/js/` — `pages/` (Inertia pages `Dashboard`, `Manage`), `layouts/AppShell.vue` (persistent shell: sidebar, top bar and the terminal wall stay mounted across pages), `components/` (wall, tile, palette, mode bar, `manage/` tabs), `composables/` (`useWall.ts` wall store and FLIP animator, `useTerminal.ts` xterm + WebSocket + client-side status, `useDrag.ts` tile drag and drop), `lib/` (`api.ts`, `theme.ts`, `hotkeys.ts`, `status.ts`, with `*.test.ts` beside them).
 - `tests/feature/` — HTTP feature tests using `tests.New(t)` (in-memory SQLite).
 - `deploy/` — macOS LaunchAgent and Linux systemd user unit.
 
@@ -26,11 +26,12 @@ Stack: Laravel for Go v0.4.0 (beta, pinned) + Inertia v3 + Vue 3 + TypeScript + 
 - Install: `go mod download && npm ci`
 - Dev server (Air + Vite): `npm run dev`. Air restarts kill every PTY session, so never verify shutdown, exit codes or WebSocket `exit` messages under it.
 - Build and run the real binary: `npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager . && ./term-manager`
+- Create or update the database schema: `./term-manager migrate` (the server does not migrate on start; the deploy units run `migrate --force` before each start)
 - Print the login URL: `./term-manager token`
 - Go tests: `go test ./...` (`go test -race ./...` before committing; filter with `-run`, e.g. `go test ./terminals -run TestEcho`)
 - Linux compile gate (run from macOS before every Go commit): `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./... && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...`
 - Vet / format Go: `go vet ./...`, `gofmt -w .`
-- Frontend: `npm run types:check` (vue-tsc), `npm run check` (Vite Plus lint + format), `npm run build`
+- Frontend: `npm test` (Vitest via Vite Plus, `resources/js/lib/*.test.ts`), `npm run types:check` (vue-tsc), `npm run check` (Vite Plus lint + format), `npm run build`
 - Framework docs for the installed version: `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`
 
 The server listens on `127.0.0.1:7790` (`SERVER_HOST`, `SERVER_PORT`). Data lives in `~/.term-manager/term-manager.sqlite` unless `DATABASE_URL` is set.
@@ -68,11 +69,11 @@ The server listens on `127.0.0.1:7790` (`SERVER_HOST`, `SERVER_PORT`). Data live
 
 - Read `PRODUCT.md` and `DESIGN.md` before changing UI. Calm graphite chrome; color only for status and focus.
 - Terminal palette "Clear Dark" is defined in `resources/js/lib/theme.ts`; do not restyle terminals elsewhere.
-- UI copy is Indonesian.
+- UI copy is Indonesian, except the session status words `idle` and `run`, which stay English.
 - Check UI changes in a browser at 1920 and 2560 px wide.
 
 ## Before Committing
 
 1. `go test -race ./...` and the Linux compile gate.
-2. `npm run types:check && npm run check && npm run build` when frontend files changed.
+2. `npm test && npm run types:check && npm run check && npm run build` when frontend files changed.
 3. For UI changes, look at the page in a browser.
