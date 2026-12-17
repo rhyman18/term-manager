@@ -199,6 +199,11 @@ func (s *Session) kill() {
 	case <-s.done:
 	case <-time.After(killGrace):
 		slog.Warn("terminals: session ignored SIGHUP, killing", "session", s.ID, "pid", s.pid)
+		// NOTE: the foreground job may have changed during the grace period
+		// (a command that had just started), so look it up again.
+		if now, err := foregroundGroup(s.ptmx); err == nil {
+			targets = append(targets, hangupTargets(now, s.pid)...)
+		}
 		for _, target := range targets {
 			_ = unix.Kill(target, unix.SIGKILL)
 		}

@@ -177,7 +177,7 @@ func TestKillStopsTheWholeSession(t *testing.T) {
 			if err := m.Kill(s.ID); err != nil {
 				t.Fatal(err)
 			}
-			if took := time.Since(began); took > 5*time.Second {
+			if took := time.Since(began); took > 4*time.Second {
 				t.Fatalf("kill took %s", took)
 			}
 			for _, target := range []int{s.pid, -pgrp} {
@@ -303,7 +303,7 @@ func TestKillManyStopsSessionsInParallel(t *testing.T) {
 
 	began := time.Now()
 	m.KillMany(ids)
-	if took := time.Since(began); took > 5*time.Second {
+	if took := time.Since(began); took > 4*time.Second {
 		t.Fatalf("killing 3 stubborn sessions took %s", took)
 	}
 	if len(m.Live()) != 0 {
