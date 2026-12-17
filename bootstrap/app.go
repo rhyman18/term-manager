@@ -2,10 +2,9 @@ package bootstrap
 
 import (
 	laravel "go.laravel.com"
-	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
-	"go.laravel.com/db/postgres"
+	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
@@ -15,7 +14,6 @@ import (
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
-	"app/models"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -23,15 +21,12 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Configure: configure,
 		Routes: laravel.Routes{
-			Web:      routes.Web,
-			API:      routes.API,
-			Channels: routes.Channels,
-			Health:   "/up",
+			Web:    routes.Web,
+			Health: "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Web.Append(auth.Session[models.User]{})
-
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
 				ErrorPage: "Error",
@@ -39,7 +34,7 @@ func Options() laravel.Options {
 		},
 		Views: resources.Views,
 
-		Drivers:    []db.Driver{postgres.Driver},
+		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
 		Seeders:    seeders.All,
@@ -51,6 +46,10 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
+}
+
+func configure(cfg *config.Config, env *config.Env) {
+	cfg.Database.URL = databaseURL(cfg.Database.URL)
 }
 
 func share(r *web.Request) (inertia.Props, error) {
