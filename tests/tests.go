@@ -1,12 +1,15 @@
 package tests
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"go.laravel.com/laraveltest"
 
 	"app/access"
 	"app/bootstrap"
+	"app/terminals"
 )
 
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
@@ -33,7 +36,10 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 		laraveltest.RefreshDatabase,
 	}, with...)
 
-	return laraveltest.New(t, bootstrap.Options(), with...)
+	sessions := terminals.NewManager(os.Environ(), filepath.Join(t.TempDir(), "shell"))
+	t.Cleanup(sessions.Shutdown)
+
+	return laraveltest.New(t, bootstrap.Options(sessions), with...)
 }
 
 func URL(path string) string {

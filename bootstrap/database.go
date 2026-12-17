@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"log/slog"
 	"os"
@@ -11,21 +12,29 @@ import (
 
 const absoluteSQLite = "sqlite://"
 
+func DataDir() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("cannot find the home directory: %w", err)
+	}
+
+	dir := filepath.Join(home, ".term-manager")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", fmt.Errorf("cannot create %s: %w", dir, err)
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		return "", fmt.Errorf("cannot restrict %s: %w", dir, err)
+	}
+
+	return dir, nil
+}
+
 func databaseURL(url string) string {
 	if url == "" {
-		home, err := os.UserHomeDir()
+		dir, err := DataDir()
 		if err != nil {
-			slog.Error("database: cannot find the home directory", "error", err)
+			slog.Error("database: no data directory", "error", err)
 			return url
-		}
-
-		dir := filepath.Join(home, ".term-manager")
-		if err := os.MkdirAll(dir, 0o700); err != nil {
-			slog.Error("database: cannot create the data directory", "dir", dir, "error", err)
-			return url
-		}
-		if err := os.Chmod(dir, 0o700); err != nil {
-			slog.Error("database: cannot restrict the data directory", "dir", dir, "error", err)
 		}
 
 		url = absoluteSQLite + filepath.Join(dir, "term-manager.sqlite")

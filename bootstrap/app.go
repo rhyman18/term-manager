@@ -19,9 +19,10 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/terminals"
 )
 
-func Options() laravel.Options {
+func Options(sessions *terminals.Manager) laravel.Options {
 	return laravel.Options{
 		Configure: configure,
 		Routes: laravel.Routes{
@@ -50,7 +51,9 @@ func Options() laravel.Options {
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 
-		Services: laravel.BuildServices(services.New),
+		Services: laravel.BuildServices(func(env *config.Env, app *laravel.App) services.Services {
+			return services.New(env, app, sessions)
+		}),
 	}
 }
 
