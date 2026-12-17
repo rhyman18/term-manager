@@ -12,6 +12,7 @@ import (
 	"app/handlers/sessions"
 	"app/handlers/shortcuts"
 	"app/handlers/welcome"
+	"app/handlers/workspaces"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -32,6 +33,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Patch("/shortcuts/{shortcut}", shortcuts.Patch)
 		route.Delete("/shortcuts/{shortcut}", shortcuts.Destroy)
 		route.Post("/shortcuts/{shortcut}/restore", shortcuts.Restore)
+
+		route.Post("/workspaces", workspaces.Store)
+		route.Put("/workspaces/{workspace}", workspaces.Update)
+		route.Delete("/workspaces/{workspace}", workspaces.Destroy)
+		route.Post("/workspaces/{workspace}/restore", workspaces.Restore)
+		route.Post("/workspaces/{workspace}/open", workspaces.Open)
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

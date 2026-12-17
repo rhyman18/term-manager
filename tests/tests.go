@@ -36,7 +36,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 		laraveltest.RefreshDatabase,
 	}, with...)
 
-	sessions := terminals.NewManager(os.Environ(), filepath.Join(t.TempDir(), "shell"))
+	base := append(os.Environ(), "HOME="+t.TempDir(), "SHELL=/bin/sh")
+	sessions := terminals.NewManager(base, filepath.Join(t.TempDir(), "shell"))
 	t.Cleanup(sessions.Shutdown)
 
 	return laraveltest.New(t, bootstrap.Options(sessions), with...)

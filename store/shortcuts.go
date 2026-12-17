@@ -124,6 +124,15 @@ func RestoreShortcut(ctx context.Context, id int64) (Shortcut, error) {
 	return FindShortcut(ctx, id)
 }
 
+func TouchShortcuts(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := db.Exec(ctx, "update shortcuts set last_used_at = ? where id in (?)", date.Now(ctx), db.In(ids))
+
+	return err
+}
+
 func UngroupShortcuts(ctx context.Context, groupID int64) error {
 	_, err := db.Exec(ctx, "update shortcuts set group_id = null, updated_at = ? where group_id = ?", date.Now(ctx), groupID)
 
