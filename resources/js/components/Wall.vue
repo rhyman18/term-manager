@@ -173,7 +173,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
         <div v-if="!shown.length && !wall.maxed" class="empty">
             <p v-if="wall.view === 'all'">Belum ada sesi. Mulai shell di bawah, atau buka workspace dari sidebar.</p>
             <p v-else>Tidak ada sesi berjalan di sini.</p>
-            <button v-if="workspace" type="button" class="on" @click="openWorkspace(workspace)">
+            <button v-if="workspace" type="button" class="pri" @click="openWorkspace(workspace)">
                 <IconPlayerPlay class="ic" />Jalankan {{ workspace.name }}
             </button>
         </div>

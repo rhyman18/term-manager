@@ -7,7 +7,9 @@
 @theme {
     --font-sans: system-ui, -apple-system, 'Segoe UI', Ubuntu, Cantarell, 'Noto Sans', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', Menlo, 'JetBrains Mono', 'Ubuntu Mono', 'DejaVu Sans Mono', monospace;
-    --font-label: 'Avenir Next Condensed', 'Roboto Condensed', 'Ubuntu Condensed', 'Arial Narrow', sans-serif;
+    --font-label:
+        'Avenir Next Condensed', 'Roboto Condensed', 'Ubuntu Sans', 'Ubuntu Condensed', 'Noto Sans',
+        'DejaVu Sans Condensed', 'Arial Narrow', sans-serif;
     --color-shell: #12151c;
     --color-rail: #0d1015;
     --color-wall: #06080b;
@@ -33,7 +35,7 @@
 
     body {
         margin: 0;
-        overflow: hidden;
+        overflow: auto hidden;
         background: var(--color-shell);
         color: var(--color-fg);
         font: 13px/1.4 var(--font-sans);
@@ -65,6 +67,7 @@
         grid-template-columns: 248px minmax(0, 1fr);
         grid-template-rows: 52px minmax(0, 1fr);
         height: 100dvh;
+        min-width: 1100px;
         background: var(--color-shell);
         overflow: hidden;
     }
@@ -97,6 +100,14 @@
     }
     .app button.on:hover {
         background: #82c3f1;
+    }
+    .app button.pri {
+        background: #222731;
+        border-color: #2f3644;
+        color: var(--color-fg);
+    }
+    .app button.pri:hover {
+        background: #2a303c;
     }
     .app button.ghost {
         border-color: transparent;
@@ -137,6 +148,13 @@
         padding: 7px 9px;
         accent-color: var(--color-accent);
         caret-color: var(--color-accent);
+    }
+    .app select {
+        appearance: none;
+        padding-right: 28px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2399a3ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 9px center;
     }
     .app textarea {
         resize: vertical;
@@ -500,7 +518,7 @@
         flex: none;
     }
     .umd .nm {
-        font: 500 16px/28px var(--font-label);
+        font: condensed 500 16px/28px var(--font-label);
         padding: 0 8px;
         white-space: nowrap;
         overflow: hidden;
@@ -766,12 +784,18 @@
         color: #8f98a3;
     }
     .addt .addl {
-        font: 600 17px var(--font-label);
+        font: condensed 600 17px var(--font-label);
         color: #cfd5dc;
     }
     .addt .adds {
         font-size: 12.5px;
         color: var(--color-fg2);
+    }
+    .addt .addl,
+    .addt .adds {
+        padding: 0 6px;
+        border-radius: 2px;
+        background: var(--color-wall);
     }
     .app button.addt:hover {
         border-color: #67b5ed80;
@@ -851,7 +875,7 @@
         font-weight: 400;
         font-variant-numeric: tabular-nums;
     }
-    .mhd > button.on {
+    .mhd > button.pri {
         margin: 0 0 8px auto;
     }
     .mbody,
@@ -1350,19 +1374,10 @@
     .tile.sel .umd {
         background: var(--color-sel);
     }
-    .tile.sel .tally {
-        background: var(--color-accent);
-    }
     .app.cx .tile.sel .pick {
         background: var(--color-fail);
         border-color: var(--color-fail);
         color: #1a0b09;
-    }
-    .app.cx .tile.sel .umd {
-        background: #3a1f1d;
-    }
-    .app.cx .tile.sel .tally {
-        background: var(--color-fail);
     }
     .bcbar {
         position: sticky;
@@ -1492,6 +1507,7 @@
         border-radius: 6px;
         color: var(--color-fg);
         font-family: var(--font-label);
+        font-stretch: condensed;
         font-size: 13px;
         white-space: nowrap;
         pointer-events: none;

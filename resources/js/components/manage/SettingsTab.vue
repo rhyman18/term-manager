@@ -98,7 +98,7 @@ async function toggleNotifications(on: boolean): Promise<void> {
                     <span id="set-kw-e" class="ferr">{{ errors.alert_keywords }}</span>
                 </div>
                 <div>
-                    <button type="submit" class="on" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan' }}</button>
+                    <button type="submit" class="pri" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan' }}</button>
                 </div>
             </section>
         </form>
@@ -125,7 +125,7 @@ async function toggleNotifications(on: boolean): Promise<void> {
                 Term Manager sebagai aplikasi agar semua tombol itu sampai ke sesi.
             </p>
             <div v-if="wall.install">
-                <button type="button" class="on" @click="wall.install?.prompt()">Install aplikasi</button>
+                <button type="button" class="pri" @click="wall.install?.prompt()">Install aplikasi</button>
             </div>
         </section>
         <section aria-labelledby="set-about">

@@ -13,7 +13,7 @@ function run(): void {
     <div class="toast" role="status" :hidden="!wall.toast">
         <template v-if="wall.toast">
             <span>{{ wall.toast.message }}</span>
-            <button v-if="wall.toast.action" type="button" class="on" @click="run">
+            <button v-if="wall.toast.action" type="button" class="pri" @click="run">
                 {{ wall.toast.action.label }}
             </button>
             <button type="button" class="ghost" aria-label="Tutup pemberitahuan" @click="wall.toast = null">

@@ -132,7 +132,7 @@ function run(w: Workspace): void {
 <template>
     <div class="wsgrid">
         <nav class="wslist" aria-label="Daftar workspace">
-            <button type="button" class="on" style="margin: 0 0 10px" @click="create">
+            <button type="button" class="pri" style="margin: 0 0 10px" @click="create">
                 <IconPlus class="ic" />Workspace baru
             </button>
             <p v-if="!workspaces.length" class="note">
@@ -244,7 +244,7 @@ function run(w: Workspace): void {
             </div>
 
             <div class="wact">
-                <button type="button" class="on" :disabled="saving || !dirty" @click="save">
+                <button type="button" class="pri" :disabled="saving || !dirty" @click="save">
                     {{ saving ? 'Menyimpan…' : 'Simpan' }}
                 </button>
                 <template v-if="current">

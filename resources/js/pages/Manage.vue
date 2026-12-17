@@ -69,7 +69,9 @@ function onKey(e: KeyboardEvent): void {
                     {{ t.label }}<span v-if="t.n !== null" class="n">{{ t.n }}</span>
                 </button>
             </div>
-            <button type="button" class="on" @click="newShortcut"><IconPlus class="ic" />Shortcut baru</button>
+            <button v-if="tab === 'shortcuts'" type="button" class="pri" @click="newShortcut">
+                <IconPlus class="ic" />Shortcut baru
+            </button>
         </header>
         <ShortcutsTab
             v-if="tab === 'shortcuts'"

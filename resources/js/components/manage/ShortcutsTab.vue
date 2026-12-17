@@ -450,7 +450,7 @@ async function removeGroup(g: Group): Promise<void> {
                     </template>
                     <template v-else>
                         <p>Belum ada shortcut. Simpan perintah yang sering kamu jalankan, lengkap dengan foldernya.</p>
-                        <button type="button" class="on" @click="editing = 'new'">
+                        <button type="button" class="pri" @click="editing = 'new'">
                             <IconPlus class="ic" />Shortcut baru
                         </button>
                     </template>

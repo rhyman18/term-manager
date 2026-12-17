@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
                 >
             </div>
             <div class="fact">
-                <button type="submit" class="on" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan' }}</button>
+                <button type="submit" class="pri" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan' }}</button>
                 <button type="button" @click="emit('close')">Batal</button>
             </div>
         </form>

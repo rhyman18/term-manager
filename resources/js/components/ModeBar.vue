@@ -136,23 +136,29 @@ function send(): void {
             </div>
         </div>
         <template v-if="!closeMode">
-            <label for="bc-input" class="bcl">Kirim ke {{ targets.length }} sesi</label>
+            <label for="bc-input" class="bcl">{{
+                password.length
+                    ? `Password untuk ${password.map((s) => s.name).join(', ')}`
+                    : `Kirim ke ${targets.length} sesi`
+            }}</label>
             <input
                 id="bc-input"
                 v-model="command"
                 :type="password.length ? 'password' : 'text'"
-                placeholder="git pull --rebase"
+                :placeholder="password.length ? 'Password sudo' : 'git pull --rebase'"
                 spellcheck="false"
                 autocomplete="off"
-                aria-describedby="bc-e"
+                :aria-describedby="password.length ? 'bc-e bc-w' : 'bc-e'"
                 @input="error = ''"
                 @keydown.enter="send"
             />
             <span id="bc-e" class="ferr" role="alert">{{ error }}</span>
-            <button type="button" class="on" @click="send"><IconSend class="ic" />Kirim</button>
+            <button type="button" class="pri" @click="send">
+                <IconSend class="ic" />{{ password.length ? 'Kirim password' : 'Kirim' }}
+            </button>
             <div v-if="password.length" class="warn">
                 <IconLock class="ic" />
-                <span
+                <span id="bc-w"
                     >{{ password.map((s) => s.name).join(', ') }} sedang meminta password sudo. Yang Anda ketik hanya
                     dikirim ke sesi tersebut, sebagai password.</span
                 >
