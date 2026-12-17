@@ -38,7 +38,14 @@ export interface Group {
     id: number;
     name: string;
     sort: number;
+    collapsed: boolean;
     deleted_at: string | null;
+}
+
+export interface Trash {
+    shortcuts: Shortcut[];
+    groups: Group[];
+    workspaces: Workspace[];
 }
 
 export interface Settings {

@@ -187,6 +187,20 @@ export async function startSession(shortcut: Shortcut | null, workspaceId: numbe
     }
 }
 
+export async function launchShortcut(s: Shortcut, onWall: boolean): Promise<void> {
+    const ws = viewWorkspace();
+    const row = await startSession(s, ws);
+    if (!row) return;
+    if (onWall) {
+        focusSession(row.id, true);
+        return;
+    }
+    showToast(`“${s.name}” berjalan di ${workspaceName(ws)}.`, {
+        label: 'Lihat',
+        run: () => router.visit('/?ws=' + (ws ?? 'none'), { onSuccess: () => focusSession(row.id, true) }),
+    });
+}
+
 export async function openWorkspace(w: Workspace): Promise<void> {
     try {
         const rows = await api<Session[]>('POST', `/workspaces/${w.id}/open`);

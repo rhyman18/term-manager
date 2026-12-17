@@ -11,18 +11,9 @@ import {
     IconStack2,
     IconStarFilled,
 } from '@tabler/icons-vue';
-import {
-    focusSession,
-    restoreAll,
-    setView,
-    showToast,
-    startSession,
-    viewWorkspace,
-    wall,
-    workspaceName,
-} from '../composables/useWall';
+import { launchShortcut, restoreAll, setView, wall } from '../composables/useWall';
 import { statusOf, worst } from '../lib/status';
-import type { SharedProps, Shortcut } from '../types';
+import type { SharedProps } from '../types';
 
 const page = usePage<SharedProps>();
 const onWall = computed(() => page.component === 'Dashboard');
@@ -47,20 +38,6 @@ function live(id: number): number {
 function openTab(id: number): void {
     if (onWall.value) setView(id);
     else router.visit('/?ws=' + id);
-}
-
-async function launch(s: Shortcut): Promise<void> {
-    const ws = viewWorkspace();
-    const row = await startSession(s, ws);
-    if (!row) return;
-    if (onWall.value) {
-        focusSession(row.id, true);
-        return;
-    }
-    showToast(`“${s.name}” berjalan di ${workspaceName(ws)}.`, {
-        label: 'Lihat',
-        run: () => router.visit('/?ws=' + (ws ?? 'none'), { onSuccess: () => focusSession(row.id, true) }),
-    });
 }
 
 function newShortcut(): void {
@@ -124,7 +101,7 @@ function newShortcut(): void {
                 type="button"
                 class="row"
                 :aria-label="`Jalankan ${s.name}`"
-                @click="launch(s)"
+                @click="launchShortcut(s, onWall)"
             >
                 <component :is="s.favorite ? IconStarFilled : IconClock" class="ic" />
                 <span class="t"

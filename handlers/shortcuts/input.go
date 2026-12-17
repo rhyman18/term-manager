@@ -55,7 +55,7 @@ func liveGroup() validation.Rule {
 func directory(ctx context.Context, field validation.Field) error {
 	info, err := os.Stat(expandHome(field.String()))
 	if err != nil || !info.IsDir() {
-		return field.Fail("The :attribute must be an existing directory.")
+		return field.Fail("Folder ini tidak ada.")
 	}
 
 	return nil
@@ -65,7 +65,7 @@ func envVars(ctx context.Context, field validation.Field) error {
 	env, _ := field.Value.(map[string]string)
 	for name, value := range env {
 		if !envName.MatchString(name) {
-			return field.Fail("The :attribute names must be letters, digits and underscores.")
+			return field.Fail("Nama variabel hanya boleh huruf, angka dan garis bawah, tidak diawali angka.")
 		}
 		if len(value) > 4096 {
 			return field.Fail("Each :attribute value may be at most 4096 bytes.")
