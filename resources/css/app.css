@@ -1322,3 +1322,109 @@
         color: var(--color-fg2);
     }
 }
+
+@layer components {
+    .pick {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        background: #0d1015cc;
+        border: 1px solid #ffffff40;
+        color: #fff;
+    }
+    .tile:not(.sel) .pick .ic {
+        visibility: hidden;
+    }
+    .tile.sel .pick {
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+        color: #0b1a26;
+    }
+    .tile.sel .umd {
+        background: var(--color-sel);
+    }
+    .tile.sel .tally {
+        background: var(--color-accent);
+    }
+    .app.cx .tile.sel .pick {
+        background: var(--color-fail);
+        border-color: var(--color-fail);
+        color: #1a0b09;
+    }
+    .app.cx .tile.sel .umd {
+        background: #3a1f1d;
+    }
+    .app.cx .tile.sel .tally {
+        background: var(--color-fail);
+    }
+    .bcbar {
+        position: sticky;
+        bottom: 0;
+        z-index: 4;
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        background: var(--color-rail);
+        border: 1px solid var(--color-accent);
+        border-radius: 8px;
+        padding: 10px 12px;
+    }
+    .app.cx .bcbar {
+        border-color: var(--color-hair);
+    }
+    .bcbar .qs {
+        flex-basis: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .bcbar:not(:has(.cls)) .qs {
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--color-hair);
+    }
+    .app .bcbar button.qb {
+        color: #cfd5dc;
+        font-size: 12.5px;
+        padding: 5px 8px;
+    }
+    .bcbar .cls {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .bcbar .warnc {
+        color: var(--color-warn);
+        font-size: 12.5px;
+    }
+    .bcbar .bcl {
+        color: var(--color-accent);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .bcbar input {
+        flex: 1;
+        font: 13px var(--font-mono);
+    }
+    .bcbar .ferr:empty {
+        display: none;
+    }
+    .bcbar .warn {
+        flex-basis: 100%;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        color: var(--color-warn);
+        font-size: 12.5px;
+    }
+}

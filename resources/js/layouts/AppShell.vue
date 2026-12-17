@@ -13,6 +13,7 @@ import {
     parseView,
     setView,
     syncSessions,
+    toggleMode,
     toggleFullscreen,
     unmaximize,
     visible,
@@ -60,6 +61,11 @@ function onKey(e: KeyboardEvent): void {
     if (!key) return;
 
     switch (key.action) {
+        case 'broadcast': {
+            e.preventDefault();
+            toggleMode('broadcast');
+            return;
+        }
         case 'palette': {
             e.preventDefault();
             wall.palette = !wall.palette;
@@ -149,7 +155,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="app">
+    <div class="app" :class="{ bc: wall.mode, cx: wall.mode === 'close' }">
         <Sidebar />
         <TopBar />
         <main class="main">

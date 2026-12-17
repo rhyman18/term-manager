@@ -5,6 +5,8 @@ import type { Relaunch, Session, Shortcut, View, Workspace } from '../types';
 
 export type Flag = 'fail' | 'alert' | 'done' | 'unread';
 
+export type Mode = 'broadcast' | 'close' | null;
+
 export interface InstallPrompt extends Event {
     prompt(): Promise<void>;
 }
@@ -40,6 +42,8 @@ export const wall = reactive({
     notify: false,
     palette: false,
     install: null as InstallPrompt | null,
+    mode: null as Mode,
+    picked: new Set<string>(),
     newShortcut: false,
     toast: null as Toast | null,
 });
@@ -99,8 +103,45 @@ export function showToast(message: string, action?: Toast['action']): void {
     toastTimer = window.setTimeout(() => (wall.toast = null), 10_000);
 }
 
+export function setMode(mode: Mode, picked: string[] = []): void {
+    wall.mode = mode;
+    wall.picked = new Set(picked);
+    wall.confirm = null;
+    if (mode) {
+        wall.maxed = null;
+        wall.focused = null;
+    }
+}
+
+export function enterMode(mode: NonNullable<Mode>, view: View = wall.view, pick?: (s: Session) => boolean): void {
+    const apply = () => {
+        if (wall.view !== view) setView(view);
+        setMode(
+            mode,
+            pick
+                ? visible()
+                      .filter(pick)
+                      .map((s) => s.id)
+                : [],
+        );
+    };
+    if (wall.onWall) apply();
+    else router.visit('/?ws=' + view, { onSuccess: apply });
+}
+
+export function toggleMode(mode: NonNullable<Mode>): void {
+    if (wall.mode === mode) setMode(null);
+    else enterMode(mode);
+}
+
+export function togglePick(id: string): void {
+    if (wall.picked.has(id)) wall.picked.delete(id);
+    else wall.picked.add(id);
+}
+
 export function setView(view: View): void {
     wall.view = view;
+    wall.picked.clear();
     wall.focused = null;
     wall.confirm = null;
     wall.maxed = null;
@@ -112,6 +153,7 @@ export function setView(view: View): void {
 }
 
 export function focusSession(id: string | null, anim = false): void {
+    if (id && wall.mode) setMode(null);
     wall.focused = id;
     if (id && wall.runtime[id]) wall.runtime[id].flag = null;
     if (id && anim) wall.focusAnim++;
@@ -122,6 +164,7 @@ export function maximize(id: string): void {
     if (!s) return;
     if (wall.view !== 'all' && !inView(s)) wall.view = s.workspace_id ?? 'none';
     wall.confirm = null;
+    if (wall.mode) setMode(null);
     wall.focused = id;
     wall.maxed = id;
     if (wall.runtime[id]) wall.runtime[id].flag = null;
@@ -279,7 +322,7 @@ export async function openWorkspace(w: Workspace): Promise<void> {
     }
 }
 
-export async function closeSessions(ids: string[], label?: string): Promise<void> {
+export async function closeSessions(ids: string[], label?: string): Promise<boolean> {
     try {
         const res = await api<{ closed: string[]; relaunch: Relaunch[] }>('POST', '/sessions/close', { ids });
         const gone = new Set(res.closed);
@@ -300,8 +343,10 @@ export async function closeSessions(ids: string[], label?: string): Promise<void
             label: 'Jalankan lagi',
             run: () => relaunch(res.relaunch),
         });
+        return true;
     } catch (err) {
         showToast(errorText(err));
+        return false;
     }
 }
 

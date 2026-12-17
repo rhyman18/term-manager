@@ -4,6 +4,7 @@ import { usePage } from '@inertiajs/vue3';
 import {
     IconArrowsMaximize,
     IconArrowsMinimize,
+    IconCheck,
     IconLayoutGrid,
     IconLock,
     IconPlayerStop,
@@ -18,6 +19,7 @@ import {
     moveSession,
     restartSession,
     toggleFullscreen,
+    togglePick,
     unmaximize,
     wall,
 } from '../composables/useWall';
@@ -52,6 +54,7 @@ const id = computed(() => props.session.id);
 const focused = computed(() => wall.focused === id.value);
 const maxed = computed(() => wall.maxed === id.value);
 const confirming = computed(() => wall.confirm === id.value);
+const picked = computed(() => wall.picked.has(id.value));
 const st = computed(() => status(props.session, state));
 const scale = computed(() => (natural.w ? width.value / natural.w : 0));
 const hostStyle = computed(() =>
@@ -146,12 +149,16 @@ onBeforeUnmount(() => {
 
 function onClick(): void {
     if (maxed.value) return;
+    if (wall.mode) {
+        togglePick(id.value);
+        return;
+    }
     if (!focused.value) focusSession(id.value, true);
     else term.focus();
 }
 
 function onDblClick(e: MouseEvent): void {
-    if (maxed.value || (e.target as HTMLElement).closest('button, .tcf, .stopped')) return;
+    if (maxed.value || wall.mode || (e.target as HTMLElement).closest('button, .tcf, .stopped')) return;
     maximize(id.value);
 }
 
@@ -179,10 +186,11 @@ function cancelClose(): void {
         ref="el"
         v-show="shown || maxed"
         class="tile"
-        :class="{ foc: focused, focin: focin && focused && !maxed, maxed }"
+        :class="{ foc: focused, focin: focin && focused && !maxed, maxed, sel: picked }"
         :data-id="session.id"
         tabindex="0"
         role="button"
+        :aria-pressed="wall.mode ? picked : undefined"
         :aria-label="label"
         :aria-keyshortcuts="keys.tileAria"
         :aria-description="`Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar.`"
@@ -220,7 +228,8 @@ function cancelClose(): void {
             <span class="nm" :title="state.title || undefined">{{ session.name }}</span>
             <span class="st" :style="st.color ? { color: st.color } : undefined">{{ st.text }}</span>
         </div>
-        <div v-if="!maxed" class="tact">
+        <span v-if="wall.mode && !maxed" class="pick" aria-hidden="true"><IconCheck class="ic" /></span>
+        <div v-if="!maxed && !wall.mode" class="tact">
             <button
                 type="button"
                 :aria-label="`Perbesar ${session.name}`"

@@ -16,6 +16,7 @@ import {
     wallTabs,
     workspaceName,
 } from '../composables/useWall';
+import ModeBar from './ModeBar.vue';
 import { keys } from '../lib/hotkeys';
 import { statusOf, worst } from '../lib/status';
 import type { SharedProps } from '../types';
@@ -168,7 +169,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                 :sf-mono="page.props.sf_mono"
             />
             <button
-                v-show="!wall.maxed"
+                v-show="!wall.maxed && !wall.mode"
                 id="add-tile"
                 type="button"
                 class="addt"
@@ -187,5 +188,6 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                 <span class="addu" aria-hidden="true"><span class="skl" /></span>
             </button>
         </div>
+        <ModeBar v-if="wall.mode && !wall.maxed" />
     </div>
 </template>

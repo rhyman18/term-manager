@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { IconAlertTriangle, IconCircleX, IconSearch } from '@tabler/icons-vue';
-import { reveal, wall } from '../composables/useWall';
+import { IconAlertTriangle, IconBroadcast, IconCircleX, IconSearch, IconSquareX } from '@tabler/icons-vue';
+import { reveal, toggleMode, wall } from '../composables/useWall';
 import { keys } from '../lib/hotkeys';
 import { statusOf } from '../lib/status';
 
@@ -22,6 +22,23 @@ const attention = computed(() => wall.sessions.filter((s) => ['password', 'alert
             <IconSearch class="ic" />Cari sesi, shortcut, workspace, atau aksi<span class="kbd">{{
                 keys.palette
             }}</span>
+        </button>
+        <button
+            type="button"
+            :class="{ on: wall.mode === 'broadcast' }"
+            :aria-pressed="wall.mode === 'broadcast'"
+            :title="`Broadcast (${keys.broadcast})`"
+            @click="toggleMode('broadcast')"
+        >
+            <IconBroadcast class="ic" />{{ wall.mode === 'broadcast' ? 'Selesai broadcast' : 'Broadcast' }}
+        </button>
+        <button
+            type="button"
+            :class="{ on: wall.mode === 'close' }"
+            :aria-pressed="wall.mode === 'close'"
+            @click="toggleMode('close')"
+        >
+            <IconSquareX class="ic" />{{ wall.mode === 'close' ? 'Batal tutup' : 'Tutup sesi' }}
         </button>
     </header>
 </template>

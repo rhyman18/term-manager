@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import {
+    enterMode,
     launchShortcut,
     openWorkspace,
     restoreAll,
@@ -11,8 +12,9 @@ import {
     wall,
     workspaceName,
 } from '../composables/useWall';
+import { keys } from '../lib/hotkeys';
 import { statusOf } from '../lib/status';
-import type { SharedProps } from '../types';
+import type { Session, SharedProps } from '../types';
 
 interface Item {
     group: 'Sesi' | 'Shortcut' | 'Workspace' | 'Aksi';
@@ -22,6 +24,7 @@ interface Item {
 }
 
 const caps: Record<Item['group'], number> = { Sesi: 4, Shortcut: 5, Workspace: 3, Aksi: 7 };
+const ended = (s: Session) => ['fail', 'done', 'exited'].includes(statusOf(s).kind);
 
 const page = usePage<SharedProps>();
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -80,6 +83,14 @@ const all = computed<Item[]>(() => {
         ...(stopped
             ? [{ group: 'Aksi' as const, label: `Pulihkan ${stopped} sesi`, sub: '', run: onWall(restoreAll) }]
             : []),
+        { group: 'Aksi', label: 'Broadcast', sub: keys.broadcast, run: () => enterMode('broadcast') },
+        { group: 'Aksi', label: 'Tutup sesi (pilih dengan checkbox)', sub: '', run: () => enterMode('close') },
+        {
+            group: 'Aksi',
+            label: 'Tutup sesi gagal & selesai',
+            sub: 'tercentang, bisa diubah',
+            run: () => enterMode('close', 'all', ended),
+        },
         {
             group: 'Aksi',
             label: 'Shortcut baru',

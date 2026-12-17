@@ -7,10 +7,11 @@ import {
     IconLayoutGrid,
     IconPlayerPlay,
     IconPlus,
+    IconSquareX,
     IconTrash,
     IconX,
 } from '@tabler/icons-vue';
-import { openWorkspace, showToast, wall } from '../../composables/useWall';
+import { enterMode, openWorkspace, showToast, wall } from '../../composables/useWall';
 import { api, ApiError, errorText } from '../../lib/api';
 import type { SharedProps, Shortcut, Workspace } from '../../types';
 
@@ -252,6 +253,9 @@ function run(w: Workspace): void {
                     </button>
                     <button type="button" :disabled="dirty" @click="run(current)">
                         <IconPlayerPlay class="ic" />Jalankan
+                    </button>
+                    <button v-if="running(current.id)" type="button" @click="enterMode('close', current.id)">
+                        <IconSquareX class="ic" />Pilih sesi untuk ditutup ({{ running(current.id) }} run)
                     </button>
                     <button type="button" class="danger" @click="remove(current)"><IconTrash class="ic" />Hapus</button>
                 </template>
