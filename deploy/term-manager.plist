@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- NOTE: replace INSTALL_DIR with the absolute path of the folder that holds the term-manager binary, .env and public/ (see README). -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>term-manager</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>INSTALL_DIR/term-manager</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>INSTALL_DIR</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ExitTimeOut</key>
+    <integer>30</integer>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>StandardOutPath</key>
+    <string>INSTALL_DIR/storage/logs/term-manager.log</string>
+    <key>StandardErrorPath</key>
+    <string>INSTALL_DIR/storage/logs/term-manager.log</string>
+</dict>
+</plist>

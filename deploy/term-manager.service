@@ -1,0 +1,16 @@
+# NOTE: replace INSTALL_DIR with the absolute path of the folder that holds the term-manager binary, .env and public/ (see README).
+# NOTE: no sandboxing options (NoNewPrivileges, Protect*, Private*, RestrictSUIDSGID, SystemCallFilter, ...): in a user unit they turn on PrivateUsers and sudo inside sessions can no longer become root.
+[Unit]
+Description=Term Manager (browser terminal wall)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+WorkingDirectory=INSTALL_DIR
+ExecStart=INSTALL_DIR/term-manager
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

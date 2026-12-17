@@ -1,34 +1,109 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Term Manager
 
-## About Laravel
+A localhost web app that replaces a stack of terminal tabs. Every shell runs in a real PTY on your machine, and the browser shows all of them as a wall of live thumbnails: click a tile to type into it, double-click to maximize, group sessions into workspaces, and start saved shortcuts from the sidebar or the command palette (⌘K / Ctrl+Shift+K).
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+- Runs on macOS and Linux (amd64 and arm64). On Windows, run the Linux build inside WSL2.
+- Listens on `127.0.0.1:7790` only, behind a login token.
+- Data lives in SQLite at `~/.term-manager/term-manager.sqlite` (folder 0700, file 0600), with a daily backup in `~/.term-manager/backups/` (last 14 kept).
+- Sessions stop when the server stops. After a restart, the wall offers to restore them in one click (the old screen content does not come back).
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Go 1.27 or newer, to build the binary.
+- Node 22.18 or newer, only to build the frontend.
+- The daily binary needs neither.
 
-## Learning Laravel
+On Linux:
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+- Install Go from go.dev/dl. Fedora and RHEL set `GOTOOLCHAIN=local`, so their packaged Go refuses `go 1.27` in `go.mod`; run `go env -w GOTOOLCHAIN=auto` or use the official tarball.
+- Install Node from nvm, fnm or NodeSource; distro packages are often too old.
+- `gcc` is needed only for `go test -race`.
 
-## Code of Conduct
+## Install
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone <this repository> term-manager && cd term-manager
+go mod download && npm ci
+cp .env.example .env
+npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager .
+./term-manager key:generate
+```
 
-## Security Vulnerabilities
+## Run
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+./term-manager
+```
 
-## License
+Then print the login URL and open it in your browser:
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+./term-manager token
+```
+
+The app refuses to run as root.
+
+On Linux and Windows, Chrome and Edge keep Ctrl+W, Ctrl+T and Ctrl+N for the browser tab. Install Term Manager as an app (the install button in Manage › Pengaturan, or the browser's install menu) so those keys reach the terminal. Another option is a Chromium app window: `chromium --app=http://127.0.0.1:7790/`. In Firefox, use fullscreen.
+
+## Start at login
+
+The folder that holds `term-manager`, `.env` and `public/` is the install folder. Replace `INSTALL_DIR` in the service file with its absolute path.
+
+### macOS (LaunchAgent)
+
+```bash
+sed "s#INSTALL_DIR#$PWD#g" deploy/term-manager.plist > ~/Library/LaunchAgents/term-manager.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/term-manager.plist
+```
+
+Logs go to `storage/logs/term-manager.log`.
+
+### Linux (systemd user unit)
+
+```bash
+mkdir -p ~/.config/systemd/user
+sed "s#INSTALL_DIR#$PWD#g" deploy/term-manager.service > ~/.config/systemd/user/term-manager.service
+systemctl --user daemon-reload && systemctl --user enable --now term-manager
+```
+
+The unit starts after the desktop session, so sessions get `DISPLAY`, `WAYLAND_DISPLAY` and `SSH_AUTH_SOCK`. Window managers without `graphical-session.target` (i3 and similar) need two changes:
+
+- Set `WantedBy=default.target` in the unit.
+- Add `dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SSH_AUTH_SOCK` to the window manager config.
+
+Sessions stop at logout, the same as on macOS.
+
+### Windows (WSL2)
+
+Run the Linux build inside WSL2 and open `http://127.0.0.1:7790` in a Windows browser.
+
+- For the systemd unit, set `[boot] systemd=true` in `/etc/wsl.conf`.
+- To keep the WSL VM running, set `instanceIdleTimeout=-1` in `.wslconfig`.
+
+## Notes
+
+- Every tile asks for its own sudo password, the same as separate Terminal tabs: sudo remembers per tty. Polkit dialogs (`pkexec`) appear on the desktop and are not shown in the tile.
+- Powerline or Nerd Font prompts (p10k, agnoster, starship) need a Nerd Font installed on Linux and Windows. On macOS, the wall uses SF Mono from Terminal.app when it is there.
+- Typed input is never logged or stored. Session shells start from the environment the server had at launch, without the values in `.env`.
+
+## Development
+
+```bash
+npm run dev
+```
+
+This starts Air and Vite. Air restarts kill every PTY session, so check shutdown and exit codes with the built binary instead.
+
+Checks:
+
+```bash
+go test -race ./...
+```
+
+```bash
+npm test && npm run types:check && npm run check && npm run build
+```
+
+Tests use an in-memory SQLite database. Never run `migrate:fresh` or `db:wipe` against `~/.term-manager/term-manager.sqlite`: it holds your shortcuts and workspaces.
+
+`AGENTS.md` has the project rules for contributors and coding agents.
