@@ -87,7 +87,7 @@ function newShortcut(): void {
             >
                 <IconStack2 class="ic" />
                 <span class="t"><span class="nm">{{ w.name }}</span></span>
-                <span class="n">{{ live(w.id) ? live(w.id) + ' jalan' : w.shortcut_ids.length }}</span>
+                <span class="n">{{ live(w.id) ? live(w.id) + ' run' : w.shortcut_ids.length }}</span>
             </button>
             <p v-if="!page.props.workspaces.length" class="note">Belum ada workspace.</p>
             <Link class="more" href="/manage?tab=workspaces">Semua workspace ({{ page.props.workspaces.length }})</Link>

@@ -27,9 +27,7 @@ export function status(s: Session, r: Runtime): Status {
     if (r.flag) return { kind: r.flag.kind, text: r.flag.text, color: flagColors[r.flag.kind] };
     if (!r.connected) return { kind: 'connecting', text: 'menghubungkan…', color: null };
 
-    return r.phase === 'idle'
-        ? { kind: 'idle', text: 'siaga', color: null }
-        : { kind: 'run', text: 'berjalan', color: null };
+    return r.phase === 'idle' ? { kind: 'idle', text: 'idle', color: null } : { kind: 'run', text: 'run', color: null };
 }
 
 export function worst(list: Status[]): string | null {

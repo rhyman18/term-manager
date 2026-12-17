@@ -147,7 +147,7 @@ function run(w: Workspace): void {
                     >
                         <span>{{ w.name }}</span>
                         <span class="n num">{{
-                            running(w.id) ? running(w.id) + ' jalan' : w.shortcut_ids.length + ' shortcut'
+                            running(w.id) ? running(w.id) + ' run' : w.shortcut_ids.length + ' shortcut'
                         }}</span>
                     </button>
                     <button
