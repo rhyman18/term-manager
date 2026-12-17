@@ -156,7 +156,7 @@ export async function confirmCloseAsk(): Promise<void> {
         wall.closeAsk = null;
         return;
     }
-    if (await closeSessions([s.id], `“${s.name}”`)) wall.closeAsk = null;
+    if ((await closeSessions([s.id], `“${s.name}”`)) && wall.closeAsk === s.id) wall.closeAsk = null;
 }
 
 export async function nudge(id: string, step: 1 | -1): Promise<void> {
