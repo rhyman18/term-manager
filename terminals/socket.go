@@ -34,7 +34,7 @@ func (s *Session) Serve(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 
-	hello := map[string]any{"t": "hello", "cols": st.Cols, "rows": st.Rows, "alive": st.Alive}
+	hello := map[string]any{"t": "hello", "cols": st.Cols, "rows": st.Rows, "alive": st.Alive, "echo": !st.Password}
 	if !st.Alive {
 		hello["code"] = st.Code
 	}

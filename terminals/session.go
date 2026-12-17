@@ -54,10 +54,11 @@ func (c *client) drop() {
 }
 
 type state struct {
-	Cols  int
-	Rows  int
-	Alive bool
-	Code  int
+	Cols     int
+	Rows     int
+	Alive    bool
+	Code     int
+	Password bool
 }
 
 type Session struct {
@@ -80,6 +81,8 @@ type Session struct {
 	lastOutput time.Time
 	exited     bool
 	exitCode   int
+	password   bool
+	echoTimer  *time.Timer
 }
 
 func start(id string, sh shellCommand, dir string, env []string, cols, rows int) (*Session, error) {
@@ -162,7 +165,7 @@ func (s *Session) attach() (*client, []byte, state) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	snapshot := append(s.ring.snapshot(), s.scan.replay()...)
-	st := state{Cols: s.cols, Rows: s.rows, Alive: !s.exited, Code: s.exitCode}
+	st := state{Cols: s.cols, Rows: s.rows, Alive: !s.exited, Code: s.exitCode, Password: s.password}
 	s.clients[c] = struct{}{}
 	if s.scan.altScreen() && !s.exited {
 		go s.redraw()
@@ -263,6 +266,7 @@ func (s *Session) output(p []byte) {
 			}
 		}
 	}
+	s.watchEcho()
 }
 
 func (s *Session) broadcast(f frame) {
@@ -305,6 +309,9 @@ func (s *Session) wait(readDone <-chan struct{}) {
 
 	s.mu.Lock()
 	s.exited, s.exitCode = true, code
+	if s.echoTimer != nil {
+		s.echoTimer.Stop()
+	}
 	s.broadcast(control(map[string]any{"t": "exit", "code": code}))
 	s.mu.Unlock()
 	close(s.done)
