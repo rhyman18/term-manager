@@ -6,8 +6,10 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
+	"app/access"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -27,6 +29,10 @@ func Options() laravel.Options {
 			Health: "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Global.Prepend(access.HostAllowlist{})
+			m.Replace(middleware.ValidateCSRFToken{OriginOnly: true})
+			m.Global.Append(access.SecurityHeaders{})
+
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
 				ErrorPage: "Error",

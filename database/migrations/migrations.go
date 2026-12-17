@@ -5,4 +5,5 @@ import "go.laravel.com/db"
 var All = []db.Migration{
 	{Name: "0001_01_01_000001_create_sessions_table", Run: createSessionsTable},
 	{Name: "0001_01_01_000002_create_cache_table", Run: createCacheTable},
+	{Name: "0001_01_01_000003_create_settings_table", Run: createSettingsTable},
 }

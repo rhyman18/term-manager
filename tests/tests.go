@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/laraveltest"
 
+	"app/access"
 	"app/bootstrap"
 )
 
@@ -12,6 +13,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	with = append([]laraveltest.Option{
 		laraveltest.Env(map[string]string{
 			"APP_ENV":              "testing",
+			"APP_URL":              "http://127.0.0.1:7790",
 			"DATABASE_URL":         "sqlite::memory:",
 			"APP_DEBUG":            "true",
 			"BCRYPT_ROUNDS":        "4",
@@ -23,6 +25,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"OTEL_SDK_DISABLED":    "true",
 			"QUEUE_CONNECTION":     "sync",
 			"SEARCH_ENGINE":        "database",
+			"SERVER_PORT":          "7790",
 			"SESSION_DRIVER":       "memory",
 			"SMS_SENDER":           "log",
 			"WORKFLOW_STORE":       "memory",
@@ -31,4 +34,19 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)
+}
+
+func URL(path string) string {
+	return "http://127.0.0.1:7790" + path
+}
+
+func SignedIn(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
+	client := New(t, with...)
+	login, err := access.LoginURL(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Get(login).AssertOK()
+
+	return client
 }
