@@ -107,6 +107,40 @@ func TestShellIntegrationMarksCommands(t *testing.T) {
 	}
 }
 
+func TestFailedCommandStaysUntilAcknowledged(t *testing.T) {
+	m, _ := testManager(t, shellPath(t, "zsh"))
+	s := spawn(t, m, Spec{Command: "false"})
+	expectOutput(t, s, "\x1b]133;D;1\a")
+	failed := func() int {
+		c, _, st := s.attach()
+		s.detach(c)
+		return st.Failed
+	}
+
+	if got := failed(); got != 1 {
+		t.Fatalf("failed = %d after `false`, want 1", got)
+	}
+	s.Ack()
+	if got := failed(); got != 0 {
+		t.Fatalf("failed = %d after ack, want 0", got)
+	}
+	if err := s.Write(t.Context(), []byte("(exit 3)\r")); err != nil {
+		t.Fatal(err)
+	}
+	expectOutput(t, s, "\x1b]133;D;3\a")
+	if got := failed(); got != 3 {
+		t.Fatalf("failed = %d after `(exit 3)`, want 3", got)
+	}
+	if err := s.Write(t.Context(), []byte("true\r")); err != nil {
+		t.Fatal(err)
+	}
+	for deadline := time.Now().Add(5 * time.Second); failed() != 0; time.Sleep(20 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("failed = %d after a later success, want 0", failed())
+		}
+	}
+}
+
 func hasPS0(t *testing.T, name, shell string) bool {
 	if name != "bash" {
 		return true

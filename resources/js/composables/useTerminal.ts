@@ -77,23 +77,32 @@ export function useTerminal(
     const decoder = new TextDecoder();
     let actedAt = 0;
     let echoLine = false;
-    let replayFail: string | null = null;
+    let failNext = 0;
+
+    function viewed(): boolean {
+        return wall.focused === id || wall.maxed === id;
+    }
+
+    function ack(): void {
+        if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'ack' }));
+    }
 
     function raise(kind: Flag, text: string): void {
         if (replaying) return;
         if (state.flag && rank[state.flag.kind] > rank[kind]) return;
         if (kind !== 'unread') notify(session(), text);
-        if (wall.focused !== id && wall.maxed !== id) state.flag = { kind, text };
+        if (!viewed()) state.flag = { kind, text };
+        else if (kind === 'fail') ack();
     }
+
+    watch(viewed, (now) => now && ack());
 
     term.parser.registerOscHandler(133, (data) => {
         const mark = shellMark(marks, data, Date.now(), !replaying);
         state.phase = marks.phase;
         if (mark === 'command') {
-            replayFail = null;
             if (!replaying && state.flag?.kind !== 'alert') state.flag = null;
         } else if (mark) {
-            if (mark.kind === 'fail') replayFail = mark.text;
             raise(mark.kind, mark.text);
         }
         return true;
@@ -143,7 +152,7 @@ export function useTerminal(
                 state.password = msg.echo === false;
                 state.phase = marks.phase = 'unknown';
                 replaying = true;
-                replayFail = null;
+                failNext = (msg.fail as number | undefined) ?? 0;
                 snapshotNext = true;
                 term.reset();
                 term.resize(msg.cols as number, msg.rows as number);
@@ -192,8 +201,8 @@ export function useTerminal(
             snapshotNext = false;
             term.write(data, () => {
                 replaying = false;
-                if (replayFail && !state.flag && wall.focused !== id && wall.maxed !== id)
-                    state.flag = { kind: 'fail', text: replayFail };
+                if (failNext && viewed()) ack();
+                else if (failNext && !state.flag) state.flag = { kind: 'fail', text: `gagal · exit ${failNext}` };
                 onHello(term.cols, term.rows);
             });
         };

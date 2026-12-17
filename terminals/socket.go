@@ -38,6 +38,9 @@ func (s *Session) Serve(w http.ResponseWriter, r *http.Request) {
 	if !st.Alive {
 		hello["code"] = st.Code
 	}
+	if st.Failed != 0 {
+		hello["fail"] = st.Failed
+	}
 	if send(ctx, conn, control(hello)) != nil || send(ctx, conn, frame{data: snapshot}) != nil {
 		return
 	}
@@ -113,12 +116,18 @@ func (s *Session) readClient(ctx context.Context, cancel context.CancelFunc, con
 			Cols int    `json:"cols"`
 			Rows int    `json:"rows"`
 		}
-		if json.Unmarshal(data, &msg) != nil || msg.T != "resize" {
-			slog.Warn("terminals: unknown WebSocket message", "session", s.ID)
-			continue
+		if json.Unmarshal(data, &msg) != nil {
+			msg.T = ""
 		}
-		if err := s.Resize(msg.Cols, msg.Rows); err != nil {
-			slog.Warn("terminals: resize failed", "session", s.ID, "cols", msg.Cols, "rows", msg.Rows, "error", err)
+		switch msg.T {
+		case "resize":
+			if err := s.Resize(msg.Cols, msg.Rows); err != nil {
+				slog.Warn("terminals: resize failed", "session", s.ID, "cols", msg.Cols, "rows", msg.Rows, "error", err)
+			}
+		case "ack":
+			s.Ack()
+		default:
+			slog.Warn("terminals: unknown WebSocket message", "session", s.ID)
 		}
 	}
 }

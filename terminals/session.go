@@ -59,6 +59,7 @@ type state struct {
 	Alive    bool
 	Code     int
 	Password bool
+	Failed   int
 }
 
 type Session struct {
@@ -83,6 +84,8 @@ type Session struct {
 	exitCode   int
 	password   bool
 	echoTimer  *time.Timer
+	ran        bool
+	failed     int
 }
 
 func start(id string, sh shellCommand, dir string, env []string, cols, rows int) (*Session, error) {
@@ -165,13 +168,21 @@ func (s *Session) attach() (*client, []byte, state) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	snapshot := append(s.ring.snapshot(), s.scan.replay()...)
-	st := state{Cols: s.cols, Rows: s.rows, Alive: !s.exited, Code: s.exitCode, Password: s.password}
+	st := state{Cols: s.cols, Rows: s.rows, Alive: !s.exited, Code: s.exitCode, Password: s.password, Failed: s.failed}
 	s.clients[c] = struct{}{}
 	if s.scan.altScreen() && !s.exited {
 		go s.redraw()
 	}
 
 	return c, snapshot, st
+}
+
+// Ack records that the user has seen the last failed command, so a fresh
+// client does not flag it again.
+func (s *Session) Ack() {
+	s.mu.Lock()
+	s.failed = 0
+	s.mu.Unlock()
 }
 
 func (s *Session) detach(c *client) {
@@ -257,6 +268,14 @@ func (s *Session) output(p []byte) {
 	s.ring.write(p)
 	marks := s.scan.feed(p)
 	s.lastOutput = time.Now()
+	for _, m := range marks {
+		switch {
+		case m.kind == 'C':
+			s.ran, s.failed = true, 0
+		case m.kind == 'D' && s.ran:
+			s.ran, s.failed = false, m.code
+		}
+	}
 	s.broadcast(frame{data: p})
 	s.mu.Unlock()
 
