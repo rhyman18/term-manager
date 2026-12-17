@@ -1428,3 +1428,81 @@
         font-size: 12.5px;
     }
 }
+
+@layer components {
+    .tile.ph {
+        background: transparent;
+        outline: 2px dashed var(--color-accent);
+        outline-offset: -2px;
+    }
+    .tile.ph > * {
+        visibility: hidden;
+    }
+    .tile.ph::before {
+        content: '“' attr(data-name) '” pindah ke sini';
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        text-align: center;
+        color: var(--color-accent);
+        font-weight: 500;
+    }
+    .wall.drag .tact,
+    .wall.drag .fhint {
+        display: none;
+    }
+    .dz {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+        padding: 4px 14px;
+        border: 1px dashed #3a414d;
+        border-radius: 999px;
+        color: var(--color-fg2);
+    }
+    .dz.over {
+        border-color: var(--color-fail);
+        background: #df6c5a1a;
+        color: #f08a7a;
+    }
+    .dz.ask {
+        border-style: solid;
+        border-color: #5a2b26;
+        background: #2a1715;
+        color: var(--color-fg);
+        padding-right: 4px;
+    }
+    .gchip {
+        position: fixed;
+        top: -100px;
+        left: -400px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 200px;
+        height: 28px;
+        padding: 0 12px 0 0;
+        overflow: hidden;
+        background: #1a1e27;
+        border: 1px solid #2c3240;
+        border-radius: 6px;
+        color: var(--color-fg);
+        font-family: var(--font-label);
+        font-size: 13px;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+    .gchip .tally {
+        align-self: stretch;
+        width: 4px;
+        background: #3a414d;
+    }
+    .gchip span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

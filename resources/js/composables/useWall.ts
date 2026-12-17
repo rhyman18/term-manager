@@ -37,6 +37,8 @@ export const wall = reactive({
     fullscreen: false,
     confirm: null as string | null,
     dragging: null as string | null,
+    over: null as string | null,
+    closeAsk: null as string | null,
     ratio: 0,
     onWall: false,
     notify: false,
@@ -144,6 +146,7 @@ export function setView(view: View): void {
     wall.picked.clear();
     wall.focused = null;
     wall.confirm = null;
+    wall.closeAsk = null;
     wall.maxed = null;
     router.replace({ url: '/?ws=' + view, preserveState: true, preserveScroll: true });
     clearTimeout(saveTimer);

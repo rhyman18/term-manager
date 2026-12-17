@@ -11,6 +11,7 @@ import {
     IconStack2,
     IconStarFilled,
 } from '@tabler/icons-vue';
+import { dropOnWorkspace, overTarget } from '../composables/useDrag';
 import { launchShortcut, restoreAll, setView, wall } from '../composables/useWall';
 import { statusOf, worst } from '../lib/status';
 import type { SharedProps } from '../types';
@@ -81,8 +82,11 @@ function newShortcut(): void {
                 type="button"
                 class="row"
                 :aria-current="onWall && wall.view === w.id ? 'true' : undefined"
+                :class="{ over: wall.over === `sw-${w.id}` }"
                 :aria-label="`Lihat workspace ${w.name}, ${w.shortcut_ids.length} shortcut${live(w.id) ? ', ' + live(w.id) + ' sesi berjalan' : ''}`"
                 @click="openTab(w.id)"
+                @dragover="overTarget($event, `sw-${w.id}`)"
+                @drop="dropOnWorkspace($event, w.id)"
             >
                 <IconStack2 class="ic" />
                 <span class="t"><span class="nm">{{ w.name }}</span></span>

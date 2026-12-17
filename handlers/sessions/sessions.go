@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"errors"
+	"log/slog"
 
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -42,6 +43,14 @@ type CloseSessions struct {
 }
 
 func (f *CloseSessions) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.IDs, rule.Required, rule.Max(100), rule.Each(rule.Required, rule.UUID, rule.Distinct)))
+}
+
+type OrderSessions struct {
+	IDs []string `json:"ids"`
+}
+
+func (f *OrderSessions) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.IDs, rule.Required, rule.Max(100), rule.Each(rule.Required, rule.UUID, rule.Distinct)))
 }
 
@@ -115,4 +124,17 @@ func Close(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(map[string]any{"closed": closed, "relaunch": relaunch})
+}
+
+func Order(r *web.Request) *web.Response {
+	form, err := r.Validate[OrderSessions]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := store.OrderTerminalSessions(r, form.IDs); err != nil {
+		return web.Fail(err)
+	}
+	slog.InfoContext(r, "sessions: reordered", "count", len(form.IDs))
+
+	return web.NoContent()
 }

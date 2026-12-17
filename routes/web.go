@@ -29,6 +29,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/sessions", sessions.Store)
 		route.Post("/sessions/restore", sessions.Restore)
 		route.Post("/sessions/close", sessions.Close)
+		route.Put("/sessions/order", sessions.Order)
 		route.Patch("/sessions/{session}", sessions.Update)
 		route.Post("/sessions/{session}/restart", sessions.Restart)
 

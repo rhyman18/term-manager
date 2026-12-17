@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -63,6 +64,17 @@ func UpdateTerminalSession(ctx context.Context, id, name string, setWorkspace bo
 
 func RestartedTerminalSession(ctx context.Context, id string) error {
 	_, err := db.Exec(ctx, "update terminal_sessions set started_at = ? where id = ?", date.Now(ctx), id)
+
+	return err
+}
+
+func OrderTerminalSessions(ctx context.Context, ids []string) error {
+	args := make([]any, 0, len(ids)*2+1)
+	for i, id := range ids {
+		args = append(args, id, i)
+	}
+	args = append(args, db.In(ids))
+	_, err := db.Exec(ctx, "update terminal_sessions set position = case id"+strings.Repeat(" when ? then ?", len(ids))+" end where id in (?)", args...)
 
 	return err
 }

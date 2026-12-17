@@ -1,8 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { IconPlayerPlay, IconPlus } from '@tabler/icons-vue';
+import { IconPlayerPlay, IconPlus, IconX } from '@tabler/icons-vue';
 import TerminalTile from './TerminalTile.vue';
+import {
+    cancelCloseAsk,
+    confirmCloseAsk,
+    dropOnClose,
+    dropOnGrid,
+    dropOnWorkspace,
+    overAdd,
+    overGrid,
+    overTarget,
+} from '../composables/useDrag';
 import {
     focusSession,
     inView,
@@ -43,6 +53,7 @@ const missing = computed(() => {
     const known = new Set(page.props.shortcuts.map((s) => s.id));
     return w.shortcut_ids.filter((id) => known.has(id) && !live.has(id)).length;
 });
+const closing = computed(() => wall.sessions.find((s) => s.id === wall.closeAsk) ?? null);
 const where = computed(() => (viewWorkspace() ? 'di ' + workspaceName(viewWorkspace()) : 'tanpa workspace'));
 
 async function flip(mutate: () => void): Promise<void> {
@@ -112,7 +123,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
 </script>
 
 <template>
-    <div class="wall" :class="{ maxed: wall.maxed }">
+    <div class="wall" :class="{ maxed: wall.maxed, drag: wall.dragging }">
         <div v-show="!wall.maxed" class="wtabs">
             <div class="wtl" role="tablist" aria-label="Workspace di dinding">
                 <button
@@ -123,7 +134,10 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                     class="wt"
                     role="tab"
                     :aria-selected="wall.view === t.key"
+                    :class="{ over: wall.over === `wt-${t.key}` }"
                     @click="setView(t.key)"
+                    @dragover="t.key !== 'all' && overTarget($event, `wt-${t.key}`)"
+                    @drop="t.key !== 'all' && dropOnWorkspace($event, t.key === 'none' ? null : t.key)"
                 >
                     <span>{{ t.label }}</span>
                     <template v-if="t.color">
@@ -132,7 +146,24 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                     <span class="n">{{ t.sessions.length }}</span>
                 </button>
             </div>
-            <div v-if="workspace && shown.length && missing" class="wact">
+            <div
+                v-if="wall.dragging || closing"
+                class="dz"
+                :class="{ over: wall.over === 'close', ask: closing }"
+                @dragover="overTarget($event, 'close')"
+                @drop="dropOnClose"
+                @keydown.esc="cancelCloseAsk"
+            >
+                <template v-if="closing">
+                    <span id="dz-q">Tutup “{{ closing.name }}”? Proses di dalamnya ikut dihentikan.</span>
+                    <button id="dz-yes" type="button" class="dangerf" aria-describedby="dz-q" @click="confirmCloseAsk">
+                        <IconX class="ic" />Ya, tutup
+                    </button>
+                    <button type="button" @click="cancelCloseAsk">Batal</button>
+                </template>
+                <template v-else><IconX class="ic" />Lepas di sini untuk menutup</template>
+            </div>
+            <div v-else-if="workspace && shown.length && missing" class="wact">
                 <button type="button" @click="openWorkspace(workspace)">
                     <IconPlayerPlay class="ic" />Jalankan yang belum jalan ({{ missing }})
                 </button>
@@ -152,6 +183,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
             class="grid"
             :class="{ hasfoc: wall.focused && !wall.maxed }"
             :style="{ '--cols': cols, '--ratio': wall.ratio || undefined }"
+            @dragover="overGrid"
+            @drop="dropOnGrid"
         >
             <TerminalTile
                 v-for="s in wall.sessions"
@@ -170,6 +203,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                 data-id="add"
                 :aria-label="`Sesi baru: shell ${where}`"
                 @click="addShell"
+                @dragover="overAdd"
             >
                 <span class="sk" aria-hidden="true">
                     <span v-for="w in ['46%', '72%', '30%', '58%']" :key="w" class="skl" :style="{ width: w }" />
@@ -183,5 +217,6 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
             </button>
         </div>
         <ModeBar v-if="wall.mode && !wall.maxed" />
+        <div id="drag-ghost" class="gchip" aria-hidden="true"><span class="tally" /><span /></div>
     </div>
 </template>

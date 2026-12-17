@@ -11,6 +11,7 @@ import {
     IconRefresh,
     IconX,
 } from '@tabler/icons-vue';
+import { dragEnd, dragStart, nudge, overTile } from '../composables/useDrag';
 import { useTerminal } from '../composables/useTerminal';
 import {
     closeSessions,
@@ -164,10 +165,20 @@ function onDblClick(e: MouseEvent): void {
 
 function onKey(e: KeyboardEvent): void {
     if (e.target !== el.value || e.metaKey || e.ctrlKey) return;
+    if (e.altKey && !wall.mode && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        void nudge(id.value, e.key === 'ArrowLeft' ? -1 : 1).then(() => el.value?.focus());
+        return;
+    }
     if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         onClick();
     }
+}
+
+function onDragStart(e: DragEvent): void {
+    if (wall.mode || maxed.value) e.preventDefault();
+    else dragStart(e, props.session);
 }
 
 function askClose(): void {
@@ -186,8 +197,16 @@ function cancelClose(): void {
         ref="el"
         v-show="shown || maxed"
         class="tile"
-        :class="{ foc: focused, focin: focin && focused && !maxed, maxed, sel: picked }"
+        :class="{
+            foc: focused,
+            focin: focin && focused && !maxed,
+            maxed,
+            sel: picked,
+            ph: wall.dragging === session.id,
+        }"
         :data-id="session.id"
+        :data-name="session.name"
+        :draggable="!wall.mode && !maxed && !confirming"
         tabindex="0"
         role="button"
         :aria-pressed="wall.mode ? picked : undefined"
@@ -196,9 +215,12 @@ function cancelClose(): void {
         :aria-description="
             wall.mode
                 ? 'Enter atau klik untuk mencentang.'
-                : `Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar.`
+                : `Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
         "
         @click="onClick"
+        @dragstart="onDragStart"
+        @dragover="overTile($event, session.id)"
+        @dragend="dragEnd"
         @dblclick="onDblClick"
         @keydown="onKey"
     >

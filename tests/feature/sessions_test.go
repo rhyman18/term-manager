@@ -115,3 +115,26 @@ func TestClosingSessionsStopsOnlyTheChosenOnes(t *testing.T) {
 	}
 	client.PostJSON(tests.URL("/sessions/close"), map[string]any{"ids": many}).AssertUnprocessable()
 }
+
+func TestOrderingSessionsSetsTheirPositions(t *testing.T) {
+	client := tests.SignedIn(t)
+	a := startSession(t, client, map[string]any{})
+	b := startSession(t, client, map[string]any{})
+	c := startSession(t, client, map[string]any{})
+
+	client.PutJSON(tests.URL("/sessions/order"), map[string]any{"ids": []string{c.ID, a.ID, uuid.New().String(), b.ID}}).AssertNoContent()
+
+	rows, _ := store.TerminalSessions(client.Context())
+	if len(rows) != 3 || rows[0].ID != c.ID || rows[1].ID != a.ID || rows[2].ID != b.ID {
+		t.Fatalf("rows = %+v", rows)
+	}
+
+	client.PutJSON(tests.URL("/sessions/order"), map[string]any{"ids": []string{}}).AssertUnprocessable()
+	client.PutJSON(tests.URL("/sessions/order"), map[string]any{"ids": []string{"not-a-uuid"}}).AssertUnprocessable()
+	client.PutJSON(tests.URL("/sessions/order"), map[string]any{"ids": []string{a.ID, a.ID}}).AssertUnprocessable()
+	many := make([]string, 101)
+	for i := range many {
+		many[i] = uuid.New().String()
+	}
+	client.PutJSON(tests.URL("/sessions/order"), map[string]any{"ids": many}).AssertUnprocessable()
+}
