@@ -16,6 +16,7 @@ import {
     syncSessions,
     toggleMode,
     toggleFullscreen,
+    trackActive,
     unmaximize,
     visible,
     wall,
@@ -155,6 +156,10 @@ function onLeave(e: BeforeUnloadEvent): void {
 }
 
 onMounted(() => {
+    trackActive();
+    document.addEventListener('visibilitychange', trackActive);
+    window.addEventListener('focus', trackActive);
+    window.addEventListener('blur', trackActive);
     document.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', onFullscreen);
     window.addEventListener('beforeinstallprompt', onInstallable);
@@ -163,6 +168,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', trackActive);
+    window.removeEventListener('focus', trackActive);
+    window.removeEventListener('blur', trackActive);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('fullscreenchange', onFullscreen);
     window.removeEventListener('beforeinstallprompt', onInstallable);

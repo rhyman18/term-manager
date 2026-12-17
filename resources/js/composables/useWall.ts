@@ -41,7 +41,7 @@ export const wall = reactive({
     closeAsk: null as string | null,
     ratio: 0,
     onWall: false,
-    active: document.visibilityState === 'visible' && document.hasFocus(),
+    active: false,
     notify: false,
     palette: false,
     install: null as InstallPrompt | null,
@@ -51,12 +51,9 @@ export const wall = reactive({
     toast: null as Toast | null,
 });
 
-function trackActive(): void {
+export function trackActive(): void {
     wall.active = document.visibilityState === 'visible' && document.hasFocus();
 }
-document.addEventListener('visibilitychange', trackActive);
-window.addEventListener('focus', trackActive);
-window.addEventListener('blur', trackActive);
 
 let animator: (mutate: () => void) => Promise<void> = async (mutate) => mutate();
 let toastTimer = 0;
