@@ -165,9 +165,9 @@ function onDblClick(e: MouseEvent): void {
 
 function onKey(e: KeyboardEvent): void {
     if (e.target !== el.value || e.metaKey || e.ctrlKey) return;
-    if (e.altKey && !wall.mode && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (e.altKey && !wall.mode && !maxed.value && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         e.preventDefault();
-        void nudge(id.value, e.key === 'ArrowLeft' ? -1 : 1).then(() => el.value?.focus());
+        void nudge(id.value, e.key === 'ArrowLeft' ? -1 : 1);
         return;
     }
     if (e.key === 'Enter' || e.key === ' ') {
@@ -215,7 +215,9 @@ function cancelClose(): void {
         :aria-description="
             wall.mode
                 ? 'Enter atau klik untuk mencentang.'
-                : `Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
+                : maxed
+                  ? `${keys.maximize} kembali ke dinding.`
+                  : `Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
         "
         @click="onClick"
         @dragstart="onDragStart"

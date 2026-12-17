@@ -8,6 +8,7 @@ let source: string | null = null;
 let origin: string[] = [];
 let dropped = false;
 let lockUntil = 0;
+let nudging = false;
 
 function ids(): string[] {
     return wall.sessions.map((s) => s.id);
@@ -25,13 +26,19 @@ function restore(order: string[]): Promise<void> {
 }
 
 function place(id: string, target: string, after: boolean): Promise<void> | null {
-    const from = wall.sessions.findIndex((s) => s.id === id);
-    const rest = wall.sessions.filter((s) => s.id !== id);
+    const view = visible();
+    const from = view.findIndex((s) => s.id === id);
+    const rest = view.filter((s) => s.id !== id);
     const t = rest.findIndex((s) => s.id === target);
     if (from < 0 || t < 0 || t + (after ? 1 : 0) === from) return null;
     const at = t + (after ? 1 : 0);
-    const s = wall.sessions[from];
-    return animate(() => (wall.sessions = [...rest.slice(0, at), s, ...rest.slice(at)]));
+    const moved = [...rest.slice(0, at), view[from], ...rest.slice(at)];
+    // NOTE: only the slots this tab already holds are reordered, so sessions of other workspaces keep their places.
+    const shown = new Set(view);
+    const slots = wall.sessions.flatMap((s, i) => (shown.has(s) ? [i] : []));
+    const next = [...wall.sessions];
+    slots.forEach((slot, k) => (next[slot] = moved[k]));
+    return animate(() => (wall.sessions = next));
 }
 
 async function save(prev: string[]): Promise<void> {
@@ -101,8 +108,12 @@ export function overGrid(e: DragEvent): void {
     if (source) e.preventDefault();
 }
 
-export function overTarget(e: DragEvent, key: string): void {
-    if (!source) return;
+function ownWorkspace(workspaceId: number | null | undefined): boolean {
+    return workspaceId !== undefined && wall.sessions.find((s) => s.id === source)?.workspace_id === workspaceId;
+}
+
+export function overTarget(e: DragEvent, key: string, workspaceId?: number | null): void {
+    if (!source || ownWorkspace(workspaceId)) return;
     e.preventDefault();
     wall.over = key;
     void restore(origin);
@@ -117,7 +128,7 @@ export function dropOnGrid(e: DragEvent): void {
 
 export function dropOnWorkspace(e: DragEvent, workspaceId: number | null): void {
     const id = source;
-    if (!id) return;
+    if (!id || ownWorkspace(workspaceId)) return;
     e.preventDefault();
     dropped = true;
     void restore(origin).then(() => moveSession(id, workspaceId));
@@ -141,11 +152,15 @@ export function cancelCloseAsk(): void {
 
 export async function confirmCloseAsk(): Promise<void> {
     const s = wall.sessions.find((x) => x.id === wall.closeAsk);
-    wall.closeAsk = null;
-    if (s) await closeSessions([s.id], `“${s.name}”`);
+    if (!s) {
+        wall.closeAsk = null;
+        return;
+    }
+    if (await closeSessions([s.id], `“${s.name}”`)) wall.closeAsk = null;
 }
 
 export async function nudge(id: string, step: 1 | -1): Promise<void> {
+    if (nudging) return;
     const list = visible();
     const i = list.findIndex((s) => s.id === id);
     const next = list[i + step];
@@ -154,7 +169,13 @@ export async function nudge(id: string, step: 1 | -1): Promise<void> {
         showToast(`“${list[i].name}” sudah di posisi ${step < 0 ? 'pertama' : 'terakhir'}.`);
         return;
     }
-    const prev = ids();
-    await place(id, next.id, step > 0);
-    await save(prev);
+    nudging = true;
+    try {
+        const prev = ids();
+        await place(id, next.id, step > 0);
+        document.querySelector<HTMLElement>(`.tile[data-id="${id}"]`)?.focus();
+        await save(prev);
+    } finally {
+        nudging = false;
+    }
 }

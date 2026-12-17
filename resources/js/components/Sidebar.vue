@@ -85,7 +85,7 @@ function newShortcut(): void {
                 :class="{ over: wall.over === `sw-${w.id}` }"
                 :aria-label="`Lihat workspace ${w.name}, ${w.shortcut_ids.length} shortcut${live(w.id) ? ', ' + live(w.id) + ' sesi berjalan' : ''}`"
                 @click="openTab(w.id)"
-                @dragover="overTarget($event, `sw-${w.id}`)"
+                @dragover="overTarget($event, `sw-${w.id}`, w.id)"
                 @drop="dropOnWorkspace($event, w.id)"
             >
                 <IconStack2 class="ic" />

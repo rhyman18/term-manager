@@ -136,7 +136,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                     :aria-selected="wall.view === t.key"
                     :class="{ over: wall.over === `wt-${t.key}` }"
                     @click="setView(t.key)"
-                    @dragover="t.key !== 'all' && overTarget($event, `wt-${t.key}`)"
+                    @dragover="t.key !== 'all' && overTarget($event, `wt-${t.key}`, t.key === 'none' ? null : t.key)"
                     @drop="t.key !== 'all' && dropOnWorkspace($event, t.key === 'none' ? null : t.key)"
                 >
                     <span>{{ t.label }}</span>
