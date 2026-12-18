@@ -537,7 +537,7 @@
         filter: brightness(1.12);
     }
     .grid.hasfoc .tile:not(.foc) .scr {
-        filter: brightness(0.68);
+        filter: brightness(0.5);
     }
     .umd {
         display: flex;
@@ -631,24 +631,46 @@
         gap: 8px;
         margin-top: 6px;
     }
-    .tile.foc {
-        z-index: 2;
-        box-shadow:
-            0 0 0 2px var(--color-accent),
-            0 0 0 6px #67b5ed24;
-    }
-    .tile.foc:focus-visible {
-        outline: none;
-    }
     .grid > :focus-visible {
         outline-offset: 0;
     }
-    .grid > .cur {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 0;
+    .grid > .cur:focus-visible,
+    .tile.foc:focus-visible {
+        outline: none;
+    }
+    .grid > .cur::after,
+    .tile.foc:not(.maxed)::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 3px solid #f4f7fa;
+        pointer-events: none;
+        z-index: 5;
+    }
+    .tile.foc:not(.maxed)::after {
+        border-color: var(--color-accent);
+    }
+    .tile.cur .umd {
+        background: #eef2f6;
+    }
+    .tile.cur .umd .nm {
+        color: #0c0e13;
+        font-weight: 600;
+    }
+    .tile.cur .umd .st {
+        color: #3d4654 !important;
+    }
+    .tile.foc {
+        z-index: 2;
+        box-shadow:
+            0 0 0 3px #67b5ed59,
+            0 0 26px 2px #67b5ed40;
     }
     .tile.foc .umd {
-        background: #16222d;
+        background: #1d4a6e;
+    }
+    .tile.foc .umd .nm {
+        color: #fff;
     }
     .fhint {
         position: absolute;
@@ -683,14 +705,14 @@
         }
         55% {
             box-shadow:
-                0 0 0 2px var(--color-accent),
-                0 0 0 12px #67b5ed1f;
+                0 0 0 6px #67b5ed59,
+                0 0 36px 6px #67b5ed55;
             transform: scale(1.008);
         }
         100% {
             box-shadow:
-                0 0 0 2px var(--color-accent),
-                0 0 0 6px #67b5ed24;
+                0 0 0 3px #67b5ed59,
+                0 0 26px 2px #67b5ed40;
             transform: none;
         }
     }
