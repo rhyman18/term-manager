@@ -752,19 +752,20 @@
         color: var(--color-fg2);
         text-align: left;
         white-space: normal;
+        container-type: inline-size;
     }
     .addt .sk {
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        gap: 7%;
-        padding: 4% 3%;
+        gap: 0.9cqi;
+        padding: 1.45cqi;
         aspect-ratio: var(--ratio, 1.92);
     }
     .addt .skl {
         display: block;
-        height: 4.5%;
-        min-height: 5px;
+        height: 1.45cqi;
+        min-height: 4px;
         border-radius: 2px;
         background: #ffffff09;
     }
@@ -788,7 +789,7 @@
         justify-content: center;
         gap: 6px;
     }
-    .addc .ic {
+    .app .addc svg.ic {
         width: 26px;
         height: 26px;
         color: #8f98a3;
@@ -800,12 +801,6 @@
     .addt .adds {
         font-size: 12.5px;
         color: var(--color-fg2);
-    }
-    .addt .addl,
-    .addt .adds {
-        padding: 0 6px;
-        border-radius: 2px;
-        background: var(--color-wall);
     }
     .app button.addt:hover {
         border-color: #67b5ed80;
