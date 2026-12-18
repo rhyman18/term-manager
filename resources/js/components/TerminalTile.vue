@@ -58,16 +58,36 @@ const confirming = computed(() => wall.confirm === id.value);
 const picked = computed(() => wall.picked.has(id.value));
 const st = computed(() => status(props.session, state));
 const scale = computed(() => (natural.w ? width.value / natural.w : 0));
+const lift = ref(0);
 const hostStyle = computed(() =>
     maxed.value
         ? undefined
         : {
               width: natural.w + 'px',
               height: natural.h + 'px',
-              transform: `scale(${scale.value})`,
+              transform: `scale(${scale.value}) translateY(${(lift.value * natural.h) / term.rows}px)`,
               opacity: scale.value ? 1 : 0,
           },
 );
+
+let liftFrame = 0;
+function measureLift(): void {
+    liftFrame = 0;
+    const b = term.buffer.active;
+    // NOTE: a full screen or an alternate-screen app (vim, less) already fills the tile, so only a short normal screen sinks to the bottom.
+    if (b.type === 'alternate' || b.baseY > 0) {
+        lift.value = 0;
+        return;
+    }
+    let last = term.rows - 1;
+    while (last > b.cursorY && !b.getLine(last)?.translateToString(true)) last--;
+    lift.value = term.rows - 1 - last;
+}
+function queueLift(): void {
+    if (!liftFrame) liftFrame = requestAnimationFrame(measureLift);
+}
+term.onRender(queueLift);
+term.onResize(queueLift);
 const label = computed(() => `${props.session.name}, ${st.value.text}, ${props.index + 1} dari ${props.total}`);
 const workspaceId = computed({
     get: () => props.session.workspace_id ?? '',
@@ -144,6 +164,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     observer.disconnect();
+    cancelAnimationFrame(liftFrame);
     clearTimeout(animTimer);
     clearTimeout(fitTimer);
 });
