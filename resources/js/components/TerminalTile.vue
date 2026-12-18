@@ -239,7 +239,7 @@ function cancelClose(): void {
                 ? 'Panah pindah sesi, Enter atau klik untuk mencentang.'
                 : maxed
                   ? `${keys.maximize} kembali ke dinding.`
-                  : `Panah pindah sesi, Enter untuk mengetik ke sesi ini, ${keys.unfocus} kembali ke navigasi. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
+                  : `Panah pindah sesi, Enter untuk mengetik ke sesi ini, ${keys.unfocus} kembali ke navigasi, ${keys.close} menutup sesi. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
         "
         @click="onClick"
         @dragstart="onDragStart"
@@ -292,7 +292,7 @@ function cancelClose(): void {
                 type="button"
                 class="tx"
                 :aria-label="`Tutup ${session.name}`"
-                title="Tutup sesi"
+                :title="`Tutup sesi (${keys.close})`"
                 @click.stop="askClose"
             >
                 <IconX class="ic" />

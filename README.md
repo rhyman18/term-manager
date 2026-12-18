@@ -1,6 +1,6 @@
 # Term Manager
 
-A localhost web app that replaces a stack of terminal tabs. Every shell runs in a real PTY on your machine, and the browser shows all of them as a wall of live thumbnails: move between tiles with the arrow keys and press Enter (or click a tile) to type into it, ⌘⇧X / Ctrl+Shift+X to go back to the arrows, double-click to maximize, group sessions into workspaces, and start saved shortcuts from the sidebar or the command palette (⌘K / Ctrl+Shift+K).
+A localhost web app that replaces a stack of terminal tabs. Every shell runs in a real PTY on your machine, and the browser shows all of them as a wall of live thumbnails: move between tiles with the arrow keys and press Enter (or click a tile) to type into it, ⌘⇧X / Ctrl+Shift+X to go back to the arrows, Delete (⌫ on Mac) to close the selected session, double-click to maximize, group sessions into workspaces, and start saved shortcuts from the sidebar or the command palette (⌘K / Ctrl+Shift+K).
 
 ![The Term Manager wall: eight live sessions in two workspaces, one failed test run and one session waiting for a password](docs/screenshot.png)
 

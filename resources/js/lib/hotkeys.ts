@@ -43,7 +43,8 @@ export const keys = isMac
           broadcast: '⌘⇧B',
           focus: '⌘1–9',
           nudge: '⌥←/→',
-          tileAria: 'Meta+Enter Alt+ArrowLeft Alt+ArrowRight',
+          close: '⌫',
+          tileAria: 'Meta+Enter Alt+ArrowLeft Alt+ArrowRight Backspace',
       }
     : {
           palette: 'Ctrl+Shift+K',
@@ -53,5 +54,6 @@ export const keys = isMac
           broadcast: 'Ctrl+Shift+B',
           focus: 'Ctrl+Shift+1–9',
           nudge: 'Alt+←/→',
-          tileAria: 'Control+Shift+Enter Alt+ArrowLeft Alt+ArrowRight',
+          close: 'Delete',
+          tileAria: 'Control+Shift+Enter Alt+ArrowLeft Alt+ArrowRight Delete',
       };
