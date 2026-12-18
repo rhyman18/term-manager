@@ -158,7 +158,7 @@ components:
 
 **Creative North Star: "The Multiviewer"**
 
-Term Manager is a broadcast control-room monitor wall for shells. Every session is a live feed: a scaled 120×30 xterm.js screen sitting square on a near-black wall, captioned by an under-monitor display (UMD) strip with a condensed name, a status word and a tally light. The chrome around it is graphite, quiet and dense, built for a 24" or 27" monitor glanced at all day beside an editor and then driven by keyboard.
+Term Manager is a broadcast control-room monitor wall for shells. Every session is a live feed: a scaled 120×30 xterm.js screen sitting square on a near-black wall, its latest line resting on the strip below it, captioned by an under-monitor display (UMD) strip with a condensed name, a status word and a tally light. The chrome around it is graphite, quiet and dense, built for a 24" or 27" monitor glanced at all day beside an editor and then driven by keyboard.
 
 Calm is the default state. Chrome carries no chroma at all; color appears only when a session has something to say (failed, waiting for a password, done, new output) or when the user has focused or selected something. The terminal is the content, so tiles get the brightest surface (the "Clear Dark" terminal background) and everything else steps down into darker graphite.
 
@@ -232,11 +232,11 @@ Chip and badge backgrounds are the status color at 13% alpha (`22` suffix) with 
 
 ## Layout
 
-A fixed app grid: a 248px rail spanning full height, a 52px top bar, and the main area. The grid holds `min-width: 1100px`; narrower windows scroll sideways (this is a desktop tool for 24" and 27" monitors, checked at 1920 and 2560px).
+A fixed app grid: a 224px rail spanning full height, a 47px top bar, and the main area. Chrome (rail, top bar, wall tabs, broadcast bar, maximized title bar, Manage, palette, toast) renders at `zoom: 0.9`, so every chrome size in this file is written at 100% and shows at 90%; the rail and top bar are 248px and 52px in their own units. Tiles and terminals are never zoomed. The wall grid and its empty note hold `min-width: 820px` (the zoomed tab row and broadcast bar match it), and Manage panels hold 852px; narrower windows scroll sideways (this is a desktop tool for 24" and 27" monitors, checked at 1920 and 2560px).
 
-The wall pads 16px left, right and bottom. A sticky workspace tab row (16px top, 10px bottom) carries pill tabs on the left and the workspace action or close drop zone on the right. Tiles flow in a grid whose column count follows the number of tiles including the "Sesi baru" tile: 2 columns up to 4, 3 up to 9, 4 beyond. Tile gutter is 5px, the tightest spacing in the system, so the wall reads as one monitor bank. Tile aspect follows the terminal's measured 120×30 ratio (default 1.92). The skeleton "Sesi baru" tile always ends the grid.
+The wall pads 16px left, right and bottom. A sticky workspace tab row (16px top, 10px bottom) carries pill tabs on the left and the workspace action or close drop zone on the right. Tiles flow in a fixed-density grid, `repeat(auto-fill, minmax(400px, 1fr))`: 4 columns at 1920px, 5 at 2560px, whatever the session count, so a few sessions keep monitor size and leave the rest of the wall dark. Tile gutter is 5px, the tightest spacing in the system, so the wall reads as one monitor bank. Tile aspect follows the terminal's measured 120×30 ratio (default 1.92). Thumbnails sink a short screen so its last line sits on the bottom row; full screens and alternate-screen apps (vim, less) fill the tile as they are, and the maximized view stays top-anchored. The thumbnail hides the xterm scrollbar. The skeleton "Sesi baru" tile always ends the grid; its bars scale with the tile (`cqi` units) and sit at the bottom, below the centered plus, label and hint.
 
-A maximized tile fixes itself to the main area (52px from top, 248px from left), or the whole viewport in fullscreen, with a rail-colored title bar above the terminal and 10px/14px terminal inset.
+A maximized tile fixes itself to the main area (47px from top, 224px from left), or the whole viewport in fullscreen, with a rail-colored title bar above the terminal and 10px/14px terminal inset.
 
 Manage is a tabbed page: a header row with the title and underline tabs, then per tab a 220px filter column + table + 360px side form (Shortcut), a 320px list + editor (Workspace), a note + table (Sampah), or a 560px-max settings column (Pengaturan). Readable form columns cap at 420px (fields) and 760px (ordered lists).
 
