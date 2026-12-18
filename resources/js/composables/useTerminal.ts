@@ -242,6 +242,8 @@ export function useTerminal(
         await fontsReady(sfMono);
         if (disposed || !host.value) return;
         term.open(host.value);
+        // NOTE: Tab moves between tiles; a shell gets the keyboard only in focus mode, since xterm keeps Tab and Shift+Tab.
+        term.textarea?.setAttribute('tabindex', '-1');
         measure();
         opened.value = true;
         connections.set(id, { term, send });

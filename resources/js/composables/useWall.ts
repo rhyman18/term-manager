@@ -32,6 +32,7 @@ export const wall = reactive({
     runtime: {} as Record<string, Runtime>,
     view: 'all' as View,
     focused: null as string | null,
+    cursor: null as string | null,
     focusAnim: 0,
     maxed: null as string | null,
     fullscreen: false,
@@ -98,6 +99,16 @@ export function inView(s: Session, view: View = wall.view): boolean {
 
 export function visible(): Session[] {
     return wall.sessions.filter((s) => inView(s));
+}
+
+export function cells(): string[] {
+    const ids = visible().map((s) => s.id);
+    return wall.mode ? ids : [...ids, 'add'];
+}
+
+export function cursorId(): string | null {
+    const list = cells();
+    return wall.cursor && list.includes(wall.cursor) ? wall.cursor : (list[0] ?? null);
 }
 
 export function viewWorkspace(): number | null {
@@ -214,6 +225,7 @@ export function notify(s: Session, body: string): void {
 
 export async function unmaximize(): Promise<void> {
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    wall.focused = null;
     wall.maxed = null;
 }
 

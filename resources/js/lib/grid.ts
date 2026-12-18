@@ -23,3 +23,18 @@ export function wallGrid(
     const fill = (width - (cols - 1) * GAP) / cols;
     return { cols, tile: Math.floor(Math.min(fill, Math.max(fit(cols), MIN))) };
 }
+
+export function neighbor(i: number, n: number, cols: number, key: string): number {
+    if (!n) return -1;
+    switch (key) {
+        case 'ArrowRight':
+            return (i + 1) % n;
+        case 'ArrowLeft':
+            return (i - 1 + n) % n;
+        case 'ArrowDown':
+            return Math.floor(i / cols) < Math.floor((n - 1) / cols) ? Math.min(i + cols, n - 1) : i;
+        case 'ArrowUp':
+            return i >= cols ? i - cols : i;
+    }
+    return i;
+}

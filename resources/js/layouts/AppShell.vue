@@ -7,6 +7,7 @@ import Toast from '../components/Toast.vue';
 import TopBar from '../components/TopBar.vue';
 import Wall from '../components/Wall.vue';
 import {
+    cursorId,
     focusSession,
     keyboard,
     maximize,
@@ -70,6 +71,10 @@ watch(
     },
 );
 
+function target(): string | null {
+    return wall.focused ?? (wall.mode || wall.closeAsk ? null : cursorId());
+}
+
 function tile(id: string): HTMLElement | null {
     return document.querySelector<HTMLElement>(`.tile[data-id="${id}"]`);
 }
@@ -100,7 +105,12 @@ function onKey(e: KeyboardEvent): void {
         }
         case 'unfocus': {
             const id = wall.focused;
-            if (!id || wall.maxed) return;
+            if (wall.maxed) {
+                e.preventDefault();
+                void unmaximize();
+                return;
+            }
+            if (!id) return;
             e.preventDefault();
             focusSession(null);
             tile(id)?.focus();
@@ -115,19 +125,20 @@ function onKey(e: KeyboardEvent): void {
             return;
         }
         case 'maximize': {
+            const id = target();
             if (wall.maxed) {
                 e.preventDefault();
-                const id = wall.maxed;
-                void unmaximize().then(() => focusSession(id));
-            } else if (wall.focused && onWall.value) {
+                void unmaximize();
+            } else if (id && onWall.value) {
                 e.preventDefault();
-                maximize(wall.focused);
+                maximize(id);
             }
             return;
         }
         case 'fullscreen': {
             if (!onWall.value) return;
-            if (!wall.maxed && wall.focused) maximize(wall.focused);
+            const id = target();
+            if (!wall.maxed && id) maximize(id);
             if (!wall.maxed) return;
             e.preventDefault();
             void nextTick(toggleFullscreen);

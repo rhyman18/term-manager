@@ -44,7 +44,9 @@ describe('hotkeys on macOS', () => {
         const { press, keys, isMac } = await load('MacIntel');
         expect(isMac).toBe(true);
         expect(press({ code: 'KeyK', key: 'k', metaKey: true })).toEqual({ action: 'palette' });
-        expect(press({ key: 'Escape', metaKey: true })).toEqual({ action: 'unfocus' });
+        expect(press({ code: 'KeyX', key: 'x', metaKey: true, shiftKey: true })).toEqual({ action: 'unfocus' });
+        expect(press({ key: 'Escape', metaKey: true })).toBeNull();
+        expect(press({ code: 'KeyX', key: 'x', metaKey: true })).toBeNull();
         expect(press({ key: 'Enter', metaKey: true })).toEqual({ action: 'maximize' });
         expect(press({ key: 'Enter', metaKey: true, shiftKey: true })).toEqual({ action: 'fullscreen' });
         expect(press({ code: 'KeyB', key: 'b', metaKey: true, shiftKey: true })).toEqual({ action: 'broadcast' });

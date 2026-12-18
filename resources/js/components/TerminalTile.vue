@@ -152,6 +152,7 @@ watch(
 );
 
 watch(maxed, async (on) => {
+    term.textarea?.setAttribute('tabindex', on ? '0' : '-1');
     await nextTick();
     wantedSize();
     if (on || focused.value) term.focus();
@@ -235,10 +236,10 @@ function cancelClose(): void {
         :aria-keyshortcuts="wall.mode ? undefined : maxed ? keys.tileAria.split(' ')[0] : keys.tileAria"
         :aria-description="
             wall.mode
-                ? 'Enter atau klik untuk mencentang.'
+                ? 'Panah pindah sesi, Enter atau klik untuk mencentang.'
                 : maxed
                   ? `${keys.maximize} kembali ke dinding.`
-                  : `Enter untuk mengetik ke sesi ini, ${keys.unfocus} untuk melepas. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
+                  : `Panah pindah sesi, Enter untuk mengetik ke sesi ini, ${keys.unfocus} kembali ke navigasi. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
         "
         @click="onClick"
         @dragstart="onDragStart"
@@ -299,7 +300,7 @@ function cancelClose(): void {
         </div>
         <span class="fhint" aria-hidden="true"
             >Mengetik ke sesi ini · klik 2× atau {{ keys.maximize }} untuk perbesar · {{ keys.unfocus }} untuk
-            lepas</span
+            navigasi</span
         >
         <div v-if="confirming" class="tcf" @click.stop @dblclick.stop @keydown.esc.stop="cancelClose">
             <strong id="tcf-t">Tutup “{{ session.name }}”?</strong>

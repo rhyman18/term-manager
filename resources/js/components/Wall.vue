@@ -14,6 +14,8 @@ import {
     overTarget,
 } from '../composables/useDrag';
 import {
+    cells,
+    cursorId,
     focusSession,
     inView,
     openWorkspace,
@@ -27,7 +29,7 @@ import {
     workspaceName,
 } from '../composables/useWall';
 import ModeBar from './ModeBar.vue';
-import { wallGrid } from '../lib/grid';
+import { neighbor, wallGrid } from '../lib/grid';
 import { keys } from '../lib/hotkeys';
 import { statusOf, worst } from '../lib/status';
 import type { SharedProps } from '../types';
@@ -60,6 +62,17 @@ const missing = computed(() => {
     return w.shortcut_ids.filter((id) => known.has(id) && !live.has(id)).length;
 });
 const closing = computed(() => wall.sessions.find((s) => s.id === wall.closeAsk) ?? null);
+const nav = computed(
+    () =>
+        wall.onWall &&
+        !wall.focused &&
+        !wall.maxed &&
+        !wall.palette &&
+        !wall.dragging &&
+        !wall.confirm &&
+        !wall.closeAsk,
+);
+const cur = computed(() => (nav.value ? cursorId() : null));
 const where = computed(() => (viewWorkspace() ? 'di ' + workspaceName(viewWorkspace()) : 'tanpa workspace'));
 
 async function flip(mutate: () => void): Promise<void> {
@@ -144,6 +157,26 @@ function outside(e: MouseEvent): void {
     if (wall.focused && !wall.maxed && !(e.target as Element).closest('.tile.foc, .toast')) focusSession(null);
 }
 
+function cell(id: string | null | undefined): HTMLElement | null {
+    return id ? (grid.value?.querySelector<HTMLElement>(`[data-id="${id}"]`) ?? null) : null;
+}
+
+function onNav(e: KeyboardEvent): void {
+    if (!nav.value || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const target = e.target as HTMLElement;
+    const at = cursorId();
+    if (!at || target.closest('input, select, textarea, [contenteditable]')) return;
+    if (e.key === 'Enter' && target === document.body) {
+        e.preventDefault();
+        cell(at)?.click();
+        return;
+    }
+    if (!e.key.startsWith('Arrow')) return;
+    e.preventDefault();
+    const list = cells();
+    cell(list[neighbor(list.indexOf(at), list.length, layout.value?.cols ?? 2, e.key)])?.focus();
+}
+
 async function addShell(): Promise<void> {
     const row = await startSession(null, viewWorkspace());
     if (row) focusSession(row.id, true);
@@ -152,12 +185,14 @@ async function addShell(): Promise<void> {
 onMounted(() => {
     setAnimator(flip);
     document.addEventListener('mousedown', outside, true);
+    document.addEventListener('keydown', onNav);
     if (wallEl.value) sizer.observe(wallEl.value);
     if (tabRow.value) sizer.observe(tabRow.value);
 });
 
 onBeforeUnmount(() => {
     document.removeEventListener('mousedown', outside, true);
+    document.removeEventListener('keydown', onNav);
     sizer.disconnect();
 });
 </script>
@@ -226,20 +261,24 @@ onBeforeUnmount(() => {
             <TerminalTile
                 v-for="s in wall.sessions"
                 :key="s.id"
+                :class="{ cur: cur === s.id }"
                 :session="s"
                 :index="shown.indexOf(s)"
                 :total="shown.length"
                 :shown="inView(s)"
                 :sf-mono="page.props.sf_mono"
+                @focusin="wall.cursor = s.id"
             />
             <button
                 v-show="!wall.maxed && !wall.mode"
                 id="add-tile"
                 type="button"
                 class="addt"
+                :class="{ cur: cur === 'add' }"
                 data-id="add"
                 :aria-label="`Sesi baru: shell ${where}`"
                 @click="addShell"
+                @focus="wall.cursor = 'add'"
                 @dragover="overAdd"
             >
                 <span class="sk" aria-hidden="true">

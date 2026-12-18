@@ -24,7 +24,7 @@ export function hotkey(e: KeyboardEvent): Hotkey | null {
 
     if (e.code === 'KeyK' && (isMac ? !shift : true)) return { action: 'palette' };
     if (digit && (isMac ? !shift : true)) return { action: 'focus', n: Number(digit[1]) };
-    if (isMac ? e.key === 'Escape' : e.code === 'KeyX') return { action: 'unfocus' };
+    if (e.code === 'KeyX' && shift) return { action: 'unfocus' };
     if ((isMac ? shift : true) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         return { action: 'tab', step: e.key === 'ArrowRight' ? 1 : -1 };
     }
@@ -38,7 +38,7 @@ export const keys = isMac
     ? {
           palette: '⌘K',
           maximize: '⌘↵',
-          unfocus: '⌘Esc',
+          unfocus: '⌘⇧X',
           fullscreen: '⌘⇧↵',
           broadcast: '⌘⇧B',
           focus: '⌘1–9',

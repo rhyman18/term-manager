@@ -640,6 +640,13 @@
     .tile.foc:focus-visible {
         outline: none;
     }
+    .grid > :focus-visible {
+        outline-offset: 0;
+    }
+    .grid > .cur {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 0;
+    }
     .tile.foc .umd {
         background: #16222d;
     }
