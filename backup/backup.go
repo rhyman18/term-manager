@@ -35,6 +35,17 @@ var Tick = laravel.Tick{
 }
 
 func Run(ctx context.Context) error {
+	return write(ctx, prefix+date.Now(ctx).Format("2006-01-02")+suffix)
+}
+
+// NOTE: one copy per day and first pending migration, so a start that fails
+// and retries reuses it instead of pushing daily backups out of the 14 kept;
+// work done between the failed and the next start that day is not in it.
+func BeforeMigrate(ctx context.Context, migration string) error {
+	return write(ctx, prefix+date.Now(ctx).Format("2006-01-02")+"-before-"+migration+suffix)
+}
+
+func write(ctx context.Context, name string) error {
 	database, ok := strings.CutPrefix(config.From(ctx).Database.URL, "sqlite://")
 	if !ok || database == "" {
 		return nil
@@ -45,12 +56,13 @@ func Run(ctx context.Context) error {
 		return fmt.Errorf("backup: %w", err)
 	}
 
-	target := filepath.Join(dir, prefix+date.Now(ctx).Format("2006-01-02")+suffix)
+	target := filepath.Join(dir, name)
 	if _, err := os.Stat(target); err == nil || !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 
 	if _, err := db.Exec(ctx, "vacuum into ?", target); err != nil {
+		_ = os.Remove(target)
 		return fmt.Errorf("backup: %w", err)
 	}
 	if err := os.Chmod(target, 0o600); err != nil {

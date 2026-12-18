@@ -19,6 +19,7 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/auth", access.Login)
+	route.Post("/auth/open", access.Open)
 
 	route.Middleware(access.Required{}).Group(func(route *routing.Router) {
 		route.Get("/", pages.Dashboard)

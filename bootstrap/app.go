@@ -52,7 +52,7 @@ func Options(sessions *terminals.Manager) laravel.Options {
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 
-		Ticks: []laravel.Tick{backup.Tick},
+		Ticks: []laravel.Tick{backup.Tick, access.OpenTick},
 
 		Services: laravel.BuildServices(func(env *config.Env, app *laravel.App) services.Services {
 			return services.New(env, app, sessions)

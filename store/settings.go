@@ -17,6 +17,28 @@ func EnsureSetting(ctx context.Context, key, value string) (string, error) {
 	return db.SelectOne[string](ctx, "select value from settings where key = ?", key)
 }
 
+func Setting(ctx context.Context, key string) (string, error) {
+	return db.SelectOne[string](ctx, "select value from settings where key = ?", key)
+}
+
+func PutSetting(ctx context.Context, key, value string) error {
+	_, err := db.Exec(ctx, "insert into settings (key, value) values (?, ?) on conflict (key) do update set value = excluded.value", key, value)
+
+	return err
+}
+
+// NOTE: deleting by key and value lets only one of two concurrent readers
+// of the same value win.
+func DeleteSetting(ctx context.Context, key, value string) (bool, error) {
+	res, err := db.Exec(ctx, "delete from settings where key = ? and value = ?", key, value)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+
+	return n == 1, err
+}
+
 type Settings struct {
 	WallView          string `json:"wall_view"`
 	SidebarWorkspaces int    `json:"sidebar_workspaces"`
@@ -30,8 +52,8 @@ type setting struct {
 	Value string
 }
 
-// NOTE: the settings table also holds the login token, so the UI only ever
-// reads these keys.
+// NOTE: the settings table also holds the login token and the one-time login
+// link, so the UI only ever reads these keys.
 var uiKeys = []string{"wall_view", "sidebar_workspaces", "sidebar_shortcuts", "alert_keywords", "notifications"}
 
 func UISettings(ctx context.Context) (Settings, error) {

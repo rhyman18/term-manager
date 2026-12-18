@@ -7,10 +7,8 @@
     <string>term-manager</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/sh</string>
-        <string>-c</string>
-        <!-- NOTE: a failed migration exits 0 so KeepAlive does not rerun it every 10 s; the error stays in the log, like systemd giving up after its start limit. -->
-        <string>./term-manager migrate --force || exit 0; exec ./term-manager</string>
+        <!-- NOTE: term-manager migrates on start; under a service it exits 0 when that fails, so KeepAlive does not rerun it, and exits 1 while another Term Manager holds the port, so launchd retries every 10 s. -->
+        <string>INSTALL_DIR/term-manager</string>
     </array>
     <key>WorkingDirectory</key>
     <string>INSTALL_DIR</string>

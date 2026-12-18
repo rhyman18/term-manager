@@ -45,7 +45,7 @@ func (Required) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 
 	if r.ExpectsJSON() || r.Header.Get("Upgrade") != "" {
-		return web.JSON(map[string]string{"message": "Belum masuk. Jalankan `term-manager token` lalu buka URL-nya."}).WithStatus(http.StatusUnauthorized)
+		return web.JSON(map[string]string{"message": "Belum masuk. Muat ulang halaman lalu pilih Buka link masuk."}).WithStatus(http.StatusUnauthorized)
 	}
 
 	return web.HTML(lockedPage).WithStatus(http.StatusUnauthorized)
@@ -58,9 +58,12 @@ func Login(r *web.Request) *web.Response {
 	}
 
 	given := r.URL.Query().Get("t")
-	if given == "" || subtle.ConstantTimeCompare([]byte(given), []byte(token)) != 1 {
+	if given == "" || (subtle.ConstantTimeCompare([]byte(given), []byte(token)) != 1 && !useLink(r, given)) {
+		if Granted(r) {
+			return web.Redirect("/").WithStatus(http.StatusSeeOther)
+		}
 		slog.WarnContext(r, "access: login refused", "ip", r.IP())
-		return web.Abort(http.StatusForbidden)
+		return web.HTML(lockedPage).WithStatus(http.StatusForbidden)
 	}
 
 	r.Session().Regenerate()
@@ -68,6 +71,26 @@ func Login(r *web.Request) *web.Response {
 	slog.InfoContext(r, "access: login granted", "ip", r.IP())
 
 	return web.Redirect("/").WithStatus(http.StatusSeeOther)
+}
+
+func Open(r *web.Request) *web.Response {
+	if !fromThisUser(r) {
+		return web.HTML(lockedPage).WithStatus(http.StatusForbidden)
+	}
+	if openedRecently(r) {
+		return web.HTML(openedPage).WithStatus(http.StatusTooManyRequests)
+	}
+	url, err := OneTimeURL(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := OpenBrowser(url); err != nil {
+		slog.WarnContext(r, "access: cannot open a browser", "error", err)
+		return web.HTML(notOpenedPage).WithStatus(http.StatusServiceUnavailable)
+	}
+	slog.InfoContext(r, "access: login link opened in the default browser", "ip", r.IP())
+
+	return web.HTML(openedPage)
 }
 
 func allowedHost(r *web.Request, host string) bool {
@@ -85,13 +108,22 @@ func cutScheme(origin string) (string, bool) {
 	return origin[len(scheme):], true
 }
 
-const lockedPage = `<!DOCTYPE html>
+var (
+	lockedPage = page("Term Manager terkunci", `<p style="margin:0 0 16px;color:#8f98a3">Browser ini belum masuk. Term Manager bisa membuka link masuk sekali pakai di browser utama komputer ini.</p>
+<form method="post" action="/auth/open" style="margin:0"><button type="submit" style="font:inherit;font-weight:600;color:#06080b;background:#67b5ed;border:0;border-radius:6px;padding:8px 14px;cursor:pointer">Buka link masuk</button></form>`)
+	openedPage    = page("Link masuk sudah dibuka", `<p style="margin:0;color:#8f98a3">Lanjutkan di tab baru di browser utama. Link berlaku 2 menit dan hanya sekali pakai. Tab ini boleh ditutup.</p>`)
+	notOpenedPage = page("Browser tidak bisa dibuka", `<p style="margin:0;color:#8f98a3">Term Manager tidak bisa membuka browser dari komputer ini. Jalankan <code style="color:#e0e0e0">./term-manager token</code> di folder aplikasi, lalu buka URL yang dicetak di browser ini.</p>`)
+)
+
+func page(title, body string) string {
+	return `<!DOCTYPE html>
 <html lang="id">
-<head><meta charset="utf-8"><title>Term Manager terkunci</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>` + title + `</title></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#12151c;color:#e0e0e0;font:14px/1.5 system-ui,sans-serif">
 <main style="max-width:32rem;padding:24px">
-<h1 style="font-size:16px;font-weight:600;margin:0 0 8px">Term Manager terkunci</h1>
-<p style="margin:0;color:#8f98a3">Jalankan <code style="color:#e0e0e0">./term-manager token</code> di folder aplikasi, lalu buka URL yang dicetak di browser ini.</p>
+<h1 style="font-size:16px;font-weight:600;margin:0 0 8px">` + title + `</h1>
+` + body + `
 </main>
 </body>
 </html>`
+}

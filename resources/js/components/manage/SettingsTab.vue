@@ -134,7 +134,10 @@ async function toggleNotifications(on: boolean): Promise<void> {
                 <dt>Alamat</dt>
                 <dd class="mono">{{ page.props.host }}</dd>
                 <dt>Login</dt>
-                <dd>Jalankan <span class="mono">./term-manager token</span> untuk link login baru.</dd>
+                <dd>
+                    Buka alamat ini lalu pilih Buka link masuk: link terbuka di browser utama. Untuk browser lain,
+                    jalankan <code>./term-manager token</code>.
+                </dd>
                 <dt>Palette</dt>
                 <dd>{{ keys.palette }}</dd>
             </dl>
