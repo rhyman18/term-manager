@@ -27,6 +27,11 @@
 }
 
 @layer base {
+    :root {
+        --rail-w: 224px;
+        --top-h: 47px;
+    }
+
     html,
     body,
     #app {
@@ -64,11 +69,22 @@
 @layer components {
     .app {
         display: grid;
-        grid-template-columns: 248px minmax(0, 1fr);
-        grid-template-rows: 52px minmax(0, 1fr);
+        grid-template-columns: var(--rail-w) minmax(0, 1fr);
+        grid-template-rows: var(--top-h) minmax(0, 1fr);
         height: 100dvh;
         background: var(--color-shell);
         overflow: hidden;
+    }
+    /* NOTE: chrome renders at 90% while tiles stay at 100%: xterm measures cells and mouse positions, and the wall FLIP reads unzoomed rects. --rail-w and --top-h are 248px and 52px at this zoom, and lengths inside zoomed chrome (min-width floors, the toast offset) are written at 100%. */
+    .rail,
+    .top,
+    .wtabs,
+    .bcbar,
+    .tile.maxed .bar,
+    .mgr,
+    .toast,
+    dialog.pal {
+        zoom: 0.9;
     }
 
     .app button {
@@ -466,11 +482,13 @@
         gap: 8px;
         align-items: center;
     }
-    .wtabs,
     .empty,
-    .grid,
-    .bcbar {
+    .grid {
         min-width: 820px;
+    }
+    .wtabs,
+    .bcbar {
+        min-width: calc(820px / 0.9);
     }
     .grid {
         display: grid;
@@ -692,7 +710,7 @@
     /* maximized tile */
     .tile.maxed {
         position: fixed;
-        inset: 52px 0 0 248px;
+        inset: var(--top-h) 0 0 var(--rail-w);
         z-index: 20;
         display: flex;
         flex-direction: column;
