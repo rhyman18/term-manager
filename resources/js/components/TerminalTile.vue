@@ -235,7 +235,7 @@ function cancelClose(): void {
             wall.mode
                 ? 'Panah pindah sesi, Enter atau klik untuk mencentang.'
                 : maxed
-                  ? `${keys.maximize} atau Esc kembali ke dinding, ${keys.close} menutup sesi.`
+                  ? `${keys.maximize} kembali ke dinding, ${keys.close} menutup sesi.`
                   : `Panah pindah sesi, Enter untuk mengetik ke sesi ini, Esc kembali ke navigasi (dua kali bila program sedang berjalan), ${keys.close} menutup sesi. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
         "
         @click="onClick"

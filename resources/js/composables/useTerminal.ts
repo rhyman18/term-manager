@@ -59,6 +59,7 @@ export function useTerminal(
         if (
             e.type === 'keydown' &&
             e.key === 'Escape' &&
+            !wall.maxed &&
             !e.repeat &&
             !e.isComposing &&
             !e.altKey &&

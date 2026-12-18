@@ -57,7 +57,8 @@ export const keys = isMac
       };
 
 // NOTE: Esc belongs to vim, less and shell shortcuts, so it leaves typing at once only at an idle prompt; while a
-// program runs, the first Esc reaches it and a second one within 400 ms leaves.
+// program runs, the first Esc reaches it and a second one within 400 ms leaves. A maximized tile always gives Esc to the
+// program; ⌘↵ goes back to the wall there.
 export function escLeaves(idle: boolean, sinceLast: number): boolean {
     return idle || sinceLast < 400;
 }

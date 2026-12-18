@@ -186,11 +186,9 @@ export function askClose(id: string): void {
 
 export function toNavigate(): void {
     const id = wall.focused;
-    if (wall.maxed) void unmaximize();
-    else if (id) {
-        focusSession(null);
-        document.querySelector<HTMLElement>(`.tile[data-id="${id}"]`)?.focus();
-    }
+    if (!id) return;
+    focusSession(null);
+    document.querySelector<HTMLElement>(`.tile[data-id="${id}"]`)?.focus();
 }
 
 export function maximize(id: string): void {

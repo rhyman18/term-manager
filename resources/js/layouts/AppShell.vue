@@ -77,19 +77,6 @@ function target(): string | null {
 }
 
 function onKey(e: KeyboardEvent): void {
-    if (
-        e.key === 'Escape' &&
-        wall.maxed &&
-        !wall.palette &&
-        !e.defaultPrevented &&
-        !e.repeat &&
-        !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) &&
-        !(e.target as Element).closest('input, select, textarea, [contenteditable], .tcf')
-    ) {
-        e.preventDefault();
-        void unmaximize();
-        return;
-    }
     const key = hotkey(e);
     if (!key || (wall.palette && key.action !== 'palette')) return;
 
