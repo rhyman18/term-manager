@@ -474,7 +474,7 @@
     }
     .grid {
         display: grid;
-        grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
         gap: 5px;
         align-content: start;
     }

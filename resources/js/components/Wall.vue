@@ -36,10 +36,6 @@ const grid = ref<HTMLElement | null>(null);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const shown = computed(() => visible());
-const cols = computed(() => {
-    const n = shown.value.length + 1;
-    return n <= 4 ? 2 : n <= 9 ? 3 : 4;
-});
 const tabs = computed(() => wallTabs().map((t) => ({ ...t, color: worst(t.sessions.map(statusOf)) })));
 const workspace = computed(() => wall.workspaces.find((w) => w.id === wall.view) ?? null);
 const missing = computed(() => {
@@ -182,7 +178,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
             ref="grid"
             class="grid"
             :class="{ hasfoc: wall.focused && !wall.maxed }"
-            :style="{ '--cols': cols, '--ratio': wall.ratio || undefined }"
+            :style="{ '--ratio': wall.ratio || undefined }"
             @dragover="overGrid"
             @drop="dropOnGrid"
         >
