@@ -104,6 +104,9 @@ function onKey(e: KeyboardEvent): void {
             return;
         }
         case 'unfocus': {
+            // NOTE: ⌘X is Cut on macOS; text fields keep it.
+            if ((e.target as Element).closest('input, select, textarea:not(.xterm-helper-textarea), [contenteditable]'))
+                return;
             const id = wall.focused;
             if (wall.maxed) {
                 e.preventDefault();
