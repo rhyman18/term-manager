@@ -621,6 +621,9 @@
         background: #0d1015c4;
         z-index: 2;
     }
+    .tile.maxed .tcf {
+        inset: 0;
+    }
     .tcf strong,
     .stopped strong {
         color: var(--color-fg);

@@ -171,12 +171,6 @@ function onNav(e: KeyboardEvent): void {
         cell(at)?.click();
         return;
     }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && at !== 'add' && !wall.mode) {
-        e.preventDefault();
-        wall.confirm = at;
-        void nextTick(() => document.getElementById('tcf-yes')?.focus());
-        return;
-    }
     if (!e.key.startsWith('Arrow')) return;
     e.preventDefault();
     const list = cells();

@@ -1,4 +1,4 @@
-import { reactive } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { api, errorText } from '../lib/api';
 import type { Relaunch, Session, Shortcut, View, Workspace } from '../types';
@@ -85,6 +85,7 @@ export function syncSessions(list: Session[]): void {
     const ids = new Set(list.map((s) => s.id));
     if (wall.focused && !ids.has(wall.focused)) wall.focused = null;
     if (wall.maxed && !ids.has(wall.maxed)) wall.maxed = null;
+    if (wall.confirm && !ids.has(wall.confirm)) wall.confirm = null;
 }
 
 export function parseView(v: string | null | undefined): View {
@@ -178,6 +179,20 @@ export function focusSession(id: string | null, anim = false): void {
     if (id && anim) wall.focusAnim++;
 }
 
+export function askClose(id: string): void {
+    wall.confirm = id;
+    void nextTick(() => document.getElementById('tcf-yes')?.focus());
+}
+
+export function toNavigate(): void {
+    const id = wall.focused;
+    if (wall.maxed) void unmaximize();
+    else if (id) {
+        focusSession(null);
+        document.querySelector<HTMLElement>(`.tile[data-id="${id}"]`)?.focus();
+    }
+}
+
 export function maximize(id: string): void {
     const s = wall.sessions.find((x) => x.id === id);
     if (!s) return;
@@ -225,6 +240,7 @@ export function notify(s: Session, body: string): void {
 
 export async function unmaximize(): Promise<void> {
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    wall.confirm = null;
     wall.focused = null;
     wall.maxed = null;
 }

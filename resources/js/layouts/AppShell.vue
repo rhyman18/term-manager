@@ -7,6 +7,7 @@ import Toast from '../components/Toast.vue';
 import TopBar from '../components/TopBar.vue';
 import Wall from '../components/Wall.vue';
 import {
+    askClose,
     cursorId,
     focusSession,
     keyboard,
@@ -75,11 +76,20 @@ function target(): string | null {
     return wall.focused ?? (wall.mode || wall.closeAsk ? null : cursorId());
 }
 
-function tile(id: string): HTMLElement | null {
-    return document.querySelector<HTMLElement>(`.tile[data-id="${id}"]`);
-}
-
 function onKey(e: KeyboardEvent): void {
+    if (
+        e.key === 'Escape' &&
+        wall.maxed &&
+        !wall.palette &&
+        !e.defaultPrevented &&
+        !e.repeat &&
+        !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) &&
+        !(e.target as Element).closest('input, select, textarea, [contenteditable], .tcf')
+    ) {
+        e.preventDefault();
+        void unmaximize();
+        return;
+    }
     const key = hotkey(e);
     if (!key || (wall.palette && key.action !== 'palette')) return;
 
@@ -103,20 +113,14 @@ function onKey(e: KeyboardEvent): void {
             else focusSession(s.id, true);
             return;
         }
-        case 'unfocus': {
+        case 'close': {
             // NOTE: ⌘X is Cut on macOS; text fields keep it.
             if ((e.target as Element).closest('input, select, textarea:not(.xterm-helper-textarea), [contenteditable]'))
                 return;
-            const id = wall.focused;
-            if (wall.maxed) {
-                e.preventDefault();
-                void unmaximize();
-                return;
-            }
-            if (!id) return;
+            const id = wall.maxed ?? target();
+            if (!onWall.value || !id || id === 'add' || wall.confirm) return;
             e.preventDefault();
-            focusSession(null);
-            tile(id)?.focus();
+            askClose(id);
             return;
         }
         case 'tab': {

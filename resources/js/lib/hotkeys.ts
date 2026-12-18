@@ -3,7 +3,7 @@ export const isMac =
     (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform === 'macOS';
 
 export type Hotkey =
-    | { action: 'palette' | 'unfocus' | 'maximize' | 'fullscreen' | 'broadcast' }
+    | { action: 'palette' | 'close' | 'maximize' | 'fullscreen' | 'broadcast' }
     | { action: 'tab'; step: 1 | -1 }
     | { action: 'focus'; n: number };
 
@@ -24,7 +24,7 @@ export function hotkey(e: KeyboardEvent): Hotkey | null {
 
     if (e.code === 'KeyK' && (isMac ? !shift : true)) return { action: 'palette' };
     if (digit && (isMac ? !shift : true)) return { action: 'focus', n: Number(digit[1]) };
-    if (e.code === 'KeyX' && (isMac ? !shift : true)) return { action: 'unfocus' };
+    if (e.code === 'KeyX' && (isMac ? !shift : true)) return { action: 'close' };
     if ((isMac ? shift : true) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         return { action: 'tab', step: e.key === 'ArrowRight' ? 1 : -1 };
     }
@@ -38,22 +38,26 @@ export const keys = isMac
     ? {
           palette: '⌘K',
           maximize: '⌘↵',
-          unfocus: '⌘X',
           fullscreen: '⌘⇧↵',
           broadcast: '⌘⇧B',
           focus: '⌘1–9',
           nudge: '⌥←/→',
-          close: '⌫',
-          tileAria: 'Meta+Enter Alt+ArrowLeft Alt+ArrowRight Backspace',
+          close: '⌘X',
+          tileAria: 'Meta+Enter Alt+ArrowLeft Alt+ArrowRight Meta+X',
       }
     : {
           palette: 'Ctrl+Shift+K',
           maximize: 'Ctrl+Shift+Enter',
-          unfocus: 'Ctrl+Shift+X',
           fullscreen: 'F11',
           broadcast: 'Ctrl+Shift+B',
           focus: 'Ctrl+Shift+1–9',
           nudge: 'Alt+←/→',
-          close: 'Delete',
-          tileAria: 'Control+Shift+Enter Alt+ArrowLeft Alt+ArrowRight Delete',
+          close: 'Ctrl+Shift+X',
+          tileAria: 'Control+Shift+Enter Alt+ArrowLeft Alt+ArrowRight Control+Shift+X',
       };
+
+// NOTE: Esc belongs to vim, less and shell shortcuts, so it leaves typing at once only at an idle prompt; while a
+// program runs, the first Esc reaches it and a second one within 400 ms leaves.
+export function escLeaves(idle: boolean, sinceLast: number): boolean {
+    return idle || sinceLast < 400;
+}

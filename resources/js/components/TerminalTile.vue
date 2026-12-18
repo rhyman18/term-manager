@@ -14,6 +14,7 @@ import {
 import { dragEnd, dragStart, nudge, overTile } from '../composables/useDrag';
 import { useTerminal } from '../composables/useTerminal';
 import {
+    askClose,
     closeSessions,
     focusSession,
     maximize,
@@ -203,14 +204,10 @@ function onDragStart(e: DragEvent): void {
     else dragStart(e, props.session);
 }
 
-function askClose(): void {
-    wall.confirm = id.value;
-    void nextTick(() => document.getElementById('tcf-yes')?.focus());
-}
-
 function cancelClose(): void {
     wall.confirm = null;
-    el.value?.focus();
+    if (focused.value) term.focus();
+    else el.value?.focus();
 }
 </script>
 
@@ -238,8 +235,8 @@ function cancelClose(): void {
             wall.mode
                 ? 'Panah pindah sesi, Enter atau klik untuk mencentang.'
                 : maxed
-                  ? `${keys.maximize} kembali ke dinding.`
-                  : `Panah pindah sesi, Enter untuk mengetik ke sesi ini, ${keys.unfocus} kembali ke navigasi, ${keys.close} menutup sesi. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
+                  ? `${keys.maximize} atau Esc kembali ke dinding, ${keys.close} menutup sesi.`
+                  : `Panah pindah sesi, Enter untuk mengetik ke sesi ini, Esc kembali ke navigasi (dua kali bila program sedang berjalan), ${keys.close} menutup sesi. ${keys.maximize} atau klik dua kali memperbesar. ${keys.nudge} menggeser posisi, atau seret ke tab workspace lain.`
         "
         @click="onClick"
         @dragstart="onDragStart"
@@ -264,8 +261,8 @@ function cancelClose(): void {
             <span v-if="state.password" class="note"><IconLock class="ic" /> Ketikan tidak dicatat atau disimpan</span>
             <span class="spacer" />
             <button type="button" @click.stop="restartSession(session.id)"><IconRefresh class="ic" />Restart</button>
-            <button type="button" @click.stop="closeSessions([session.id], `“${session.name}”`)">
-                <IconPlayerStop class="ic" />Tutup
+            <button type="button" @click.stop="askClose(session.id)">
+                <IconPlayerStop class="ic" />Tutup <span class="kbd">{{ keys.close }}</span>
             </button>
             <button type="button" @click.stop="toggleFullscreen()">
                 <component :is="wall.fullscreen ? IconArrowsMinimize : IconArrowsMaximize" class="ic" />
@@ -293,16 +290,15 @@ function cancelClose(): void {
                 class="tx"
                 :aria-label="`Tutup ${session.name}`"
                 :title="`Tutup sesi (${keys.close})`"
-                @click.stop="askClose"
+                @click.stop="askClose(session.id)"
             >
                 <IconX class="ic" />
             </button>
         </div>
         <span class="fhint" aria-hidden="true"
-            >Mengetik ke sesi ini · klik 2× atau {{ keys.maximize }} untuk perbesar · {{ keys.unfocus }} untuk
-            navigasi</span
+            >Mengetik ke sesi ini · klik 2× atau {{ keys.maximize }} untuk perbesar · Esc untuk navigasi</span
         >
-        <div v-if="confirming" class="tcf" @click.stop @dblclick.stop @keydown.esc.stop="cancelClose">
+        <div v-if="confirming" class="tcf" tabindex="-1" @click.stop @dblclick.stop @keydown.esc.stop="cancelClose">
             <strong id="tcf-t">Tutup “{{ session.name }}”?</strong>
             <span id="tcf-q">Proses di dalamnya ikut dihentikan.</span>
             <div class="tcr">

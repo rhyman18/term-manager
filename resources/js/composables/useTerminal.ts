@@ -4,9 +4,9 @@ import { FitAddon } from '@xterm/addon-fit';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
-import { hotkey, isMac } from '../lib/hotkeys';
+import { escLeaves, hotkey, isMac } from '../lib/hotkeys';
 import { defaultSize, fontFamily, fontSize, fontsReady, theme } from '../lib/theme';
-import { notify, refreshSessions, runtime, wall, type Flag } from './useWall';
+import { notify, refreshSessions, runtime, toNavigate, wall, type Flag } from './useWall';
 import { shellMark, type Marks } from '../lib/status';
 import type { Session } from '../types';
 
@@ -53,8 +53,36 @@ export function useTerminal(
 
     // NOTE: the server answers DA1 itself, so xterm's own reply would reach the shell twice.
     term.parser.registerCsiHandler({ final: 'c' }, () => true);
+    let escAt = 0;
     term.attachCustomKeyEventHandler((e) => {
         if (hotkey(e)) return false;
+        if (
+            e.type === 'keydown' &&
+            e.key === 'Escape' &&
+            !e.repeat &&
+            !e.isComposing &&
+            !e.altKey &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.shiftKey
+        ) {
+            const now = Date.now();
+            // NOTE: fzf (Ctrl+R, fzf-tab) draws on the normal screen while the prompt is still idle; it turns on mouse
+            // reporting, which a bare prompt never does, so its Esc still reaches it.
+            const atPrompt =
+                !state.alive ||
+                session().stopped ||
+                (state.phase === 'idle' &&
+                    term.buffer.active.type === 'normal' &&
+                    term.modes.mouseTrackingMode === 'none');
+            if (escLeaves(atPrompt, now - escAt)) {
+                escAt = 0;
+                e.preventDefault();
+                toNavigate();
+                return false;
+            }
+            escAt = now;
+        }
         if (!isMac && e.ctrlKey && e.shiftKey && e.code === 'KeyC') {
             if (e.type === 'keydown' && term.hasSelection()) {
                 e.preventDefault();
