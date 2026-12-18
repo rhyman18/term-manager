@@ -137,10 +137,11 @@ components:
     typography: "{typography.label}"
     height: "28px"
   umd-strip-focused:
-    backgroundColor: "#1d4a6e"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
   umd-strip-cursor:
-    backgroundColor: "#eef2f6"
-    textColor: "#0c0e13"
+    backgroundColor: "{colors.hair}"
+    textColor: "#ffffff"
   tally:
     backgroundColor: "#1b1f28"
     width: "10px"
@@ -180,7 +181,7 @@ The world rejects two things explicitly: the rounded SaaS dashboard card and the
 A near-neutral blue-graphite ramp with four signal colors taken from the terminal palette; chroma is reserved for status and focus.
 
 ### Primary
-- **Tally Blue** (accent): the focus ring (2px outline on every `:focus-visible`, plus the focused tile's 2px ring with a soft 6px halo), the selected-tile check, on-state toggle fills, the active Manage tab underline, drop-target outlines, the broadcast bar frame, the caret, and the rail's "Semua …" overflow links. It doubles as the **unread** status color (new output) because both mean "look here".
+- **Tally Blue** (accent): the focus ring (2px outline on every `:focus-visible`), the typing tile's 3px frame and its lit strip, the selected-tile check, on-state toggle fills, the active Manage tab underline, drop-target outlines, the broadcast bar frame, the caret, and the rail's "Semua …" overflow links. It doubles as the **unread** status color (new output) because both mean "look here".
 
 ### Neutral
 - **Wall Black** (wall): the monitor wall behind the tiles and the sticky workspace tab row. The darkest surface, so tiles read as lit screens.
@@ -190,7 +191,7 @@ A near-neutral blue-graphite ramp with four signal colors taken from the termina
 - **Hairline** (hair): every structural 1px border, the kbd frame, and the neutral primary button fill.
 - **Row Line** (row-line): table and list row separators, one step quieter than the hairline.
 - **Field Well** (field) with **Field Line** (field-line): inputs, selects, search boxes sit recessed below the surface they are on. Field line also outlines the "Sesi baru" skeleton tile (dashed) and is the primary button's hover fill.
-- **UMD Black** (umd): the caption strip under each tile; it turns **#1d4a6e** (white name) when the tile is typing, light **#eef2f6** (dark name) under the navigate cursor, and **sel** when the tile is picked in broadcast or close mode.
+- **UMD Black** (umd): the caption strip under each tile; it lights to **accent** with on-accent text when the tile is typing, steps up to **hair** graphite with a white name under the navigate cursor, and turns **sel** when the tile is picked in broadcast or close mode.
 - **Overlay Graphite** (overlay, overlay-line): the command palette and the drag ghost chip, the only floating panels.
 - **Current Navy** (current, current-line): the "you are here" fill for the current nav item, selected workspace tab, active filter, row being edited, and hovered tile tools.
 - **Selection Navy** (sel) and **Highlight** (highlight): bulk-selection bars and rows; text selection and the active palette item.
@@ -208,7 +209,7 @@ Chip and badge backgrounds are the status color at 13% alpha (`22` suffix) with 
 
 **The No Blue CTA Rule.** Blue is never a call-to-action fill. The primary action is the neutral raised button; blue fills only real on-states (Broadcast on, Tutup sesi mode on) and the selected-tile check.
 
-**The Lit Screen Rule.** Tiles are the lightest surface (term) on the darkest one (wall). Never place chrome lighter than a terminal on the wall.
+**The Lit Screen Rule.** Tiles are the lightest surface (term) on the darkest one (wall). Never place chrome lighter than a terminal on the wall. The typing tile's lit strip and the navigate cursor's frame and strip are state, not chrome, and are the only exceptions.
 
 ## Typography
 
@@ -247,15 +248,14 @@ Spacing rhythm is tight and mostly 4/8/10/16: 1–2px between list rows, 8–10p
 
 ## Elevation & Depth
 
-Flat and tonal. Depth comes from the graphite ladder (wall < rail < shell < term) and 1px hairlines. Shadows exist only on the three things that float above the page, plus the focus ring.
+Flat and tonal. Depth comes from the graphite ladder (wall < rail < shell < term) and 1px hairlines. Shadows exist only on the things that float above the page; focus is drawn with outlines and frames, never a shadow or glow.
 
 ### Shadow Vocabulary
-- **Focus ring** (`box-shadow: 0 0 0 2px #67b5ed, 0 0 0 6px #67b5ed24`): the focused tile. Entering focus pulses it once to a 12px halo with a 0.99→1.008 scale (0.34s, `cubic-bezier(0.2, 0.8, 0.2, 1)`).
 - **Palette drop** (`box-shadow: 0 20px 50px -20px #000`): the command palette dialog, over a `#05070ab3` backdrop.
 - **Toast drop** (`box-shadow: 0 12px 30px -12px #000`): the bottom toast.
 
 ### Named Rules
-**The Dim Not Lift Rule.** Tiles never gain shadow on hover. Hover brightens the screen (`brightness(1.12)`); a focused tile dims its siblings (`brightness(0.68)`) instead of raising itself.
+**The Dim Not Lift Rule.** Tiles never gain shadow on hover. Hover brightens the screen (`brightness(1.12)`); a typing tile dims its siblings (`brightness(0.5)`) instead of raising itself, and entering typing pulses its scale once (0.99→1.008, 0.34s, `cubic-bezier(0.2, 0.8, 0.2, 1)`).
 
 ## Shapes
 
@@ -291,7 +291,7 @@ There are no cards. Grouping is done with hairline borders and surface steps. Th
 - **Manage tabs:** borderless text tabs with a 2px accent underline when selected.
 
 ### UMD Strip and Tally (signature)
-The under-monitor display that defines the world: 28px tall, UMD black, a 10px tally block on the left (dark `#1b1f28` when silent, filled with the status color when lit), the session name in the condensed label face, and the status text right-aligned in 12px fg2 (or the status color). Focused tile (typing, "live"): a 3px accent frame drawn over the tile edge, a blue glow around it, the strip goes to `#1d4a6e` with a white name, and the other screens dim to 50%. Navigate cursor (no session typing, the default, "selected"): a 3px near-white `#f4f7fa` frame drawn over the tile edge and a light `#eef2f6` strip with a dark name and dark status text (the tally keeps the status color); the wall stays lit. White means selected, blue means typing; arrow keys move it, Enter types into it, Esc goes back to it (at a prompt at once; while a program runs, the first Esc reaches the program and a second within 400 ms leaves; a maximized or fullscreen tile gives Esc to the program, and only ⌘↵ or Dinding goes back to the wall), ⌘X (Ctrl+Shift+X off Mac) opens the close confirmation on the cursor, typing, maximized or fullscreen tile, and leaving a maximized tile lands the cursor on it. Picked tile (broadcast/close mode): strip goes to sel, and a 22px pick box in the corner fills blue (red in close mode). The tally also appears as a 4px stripe on the drag ghost chip and as 7px dots on tabs and nav.
+The under-monitor display that defines the world: 28px tall, UMD black, a 10px tally block on the left (dark `#1b1f28` when silent, filled with the status color when lit), the session name in the condensed label face, and the status text right-aligned in 12px fg2 (or the status color). Typing tile ("live", the loudest state on the wall): a 3px accent frame drawn over the tile edge, the strip lit accent with on-accent name (600) and status text, the tally set 3px in from the frame inside a 2px on-accent keyline so its status color still reads against the blue, and the other screens dimmed to 50%; no glow. Navigate cursor ("selected", always on screen in the default mode): a 3px fg frame drawn over the tile edge and the strip raised to hair graphite with a white name (600), quiet enough that status words and tallies keep their pull; status text and the tally keep their colors and the wall stays lit. On a picked tile the sel strip wins and the frame stays. White frame means selected, blue means typing; arrow keys move it, Enter types into it, Esc goes back to it (at a prompt at once; while a program runs, the first Esc reaches the program and a second within 400 ms leaves; a maximized or fullscreen tile gives Esc to the program, and only ⌘↵ or Dinding goes back to the wall), ⌘X (Ctrl+Shift+X off Mac) opens the close confirmation on the cursor, typing, maximized or fullscreen tile, and leaving a maximized tile lands the cursor on it. Picked tile (broadcast/close mode): strip goes to sel, and a 22px pick box in the corner fills blue (red in close mode). The tally also appears as a 4px stripe on the drag ghost chip and as 7px dots on tabs and nav.
 
 ### Overlays on a tile
 Close confirmation and stopped state cover the screen (not the strip) with a translucent rail scrim, a 14px strong title, 13px fg2 text and an action row. The focus hint (how to type, maximize and go back to navigating) slides in at the tile's top right in a small 12px label with a navy border (5px radius) and fades out after about 4 seconds; under reduced motion it stays visible.
@@ -313,7 +313,7 @@ The manifest icons (192px and 512px, theme `#12151c`, background `#06080b`) were
 - **Do** pair every status color with text (status word, chip label, `aria-label` or visually hidden text); status is never color-only.
 - **Do** use the neutral `pri` button for the main action of a view and the `on` style only for toggles that are currently on.
 - **Do** keep tiles square, borderless and 5px apart, each with its 28px UMD strip.
-- **Do** show focus with the 2px blue ring (outline offset 2px for controls); tiles use a 3px frame drawn over their edge, near-white for the navigate cursor and blue with a glow for the typing tile.
+- **Do** show focus with the 2px blue ring (outline offset 2px for controls); tiles use a 3px frame drawn over their edge: fg with a hair-graphite strip for the navigate cursor, accent with a lit accent strip for the typing tile.
 - **Do** write UI copy in Indonesian, keeping `idle` and `run` in English.
 - **Do** check every surface at 1920 and 2560px wide.
 
