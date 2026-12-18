@@ -527,6 +527,9 @@
         transform-origin: 0 0;
         pointer-events: none;
     }
+    .tile:not(.maxed) .host .scrollbar {
+        display: none;
+    }
     .tile:hover .scr {
         filter: brightness(1.12);
     }
