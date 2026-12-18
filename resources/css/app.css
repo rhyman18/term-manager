@@ -453,6 +453,8 @@
         display: flex;
         gap: 4px;
         flex-wrap: wrap;
+        align-items: center;
+        min-height: 32px;
     }
     .app button.wt {
         border-radius: 999px;
@@ -492,8 +494,9 @@
     }
     .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 5px;
+        justify-content: center;
         align-content: start;
     }
     .empty {
@@ -653,7 +656,10 @@
         opacity: 0;
         pointer-events: none;
         z-index: 3;
-        white-space: nowrap;
+    }
+    .grid.small .tile:not(.maxed) :is(.tcf, .stopped) > span,
+    .grid.small .tile:not(.maxed) .fhint {
+        display: none;
     }
     .tile.focin {
         animation: focin 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -822,6 +828,11 @@
     .addt .adds {
         font-size: 12.5px;
         color: var(--color-fg2);
+    }
+    @container (max-width: 360px) {
+        .addt .adds {
+            display: none;
+        }
     }
     .app button.addt:hover {
         border-color: #67b5ed80;
@@ -1523,7 +1534,11 @@
         border-color: #5a2b26;
         background: #2a1715;
         color: var(--color-fg);
+        padding-block: 0;
         padding-right: 4px;
+    }
+    .app .dz.ask button {
+        padding-block: 6px;
     }
     .gchip {
         position: fixed;

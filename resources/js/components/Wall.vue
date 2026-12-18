@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { IconPlayerPlay, IconPlus, IconX } from '@tabler/icons-vue';
 import TerminalTile from './TerminalTile.vue';
@@ -27,15 +27,25 @@ import {
     workspaceName,
 } from '../composables/useWall';
 import ModeBar from './ModeBar.vue';
+import { wallGrid } from '../lib/grid';
 import { keys } from '../lib/hotkeys';
 import { statusOf, worst } from '../lib/status';
 import type { SharedProps } from '../types';
 
 const page = usePage<SharedProps>();
 const grid = ref<HTMLElement | null>(null);
+const wallEl = ref<HTMLElement | null>(null);
+const tabRow = ref<HTMLElement | null>(null);
+const box = reactive({ w: 0, h: 0 });
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const shown = computed(() => visible());
+const modeBar = ref<InstanceType<typeof ModeBar> | null>(null);
+const layout = computed(() => {
+    if (!box.w || !box.h) return null;
+    const n = shown.value.length;
+    return wallGrid(n + 1, box.w, box.h, wall.ratio || 1.92, wall.mode ? n : n + 1);
+});
 const tabs = computed(() => wallTabs().map((t) => ({ ...t, color: worst(t.sessions.map(statusOf)) })));
 const workspace = computed(() => wall.workspaces.find((w) => w.id === wall.view) ?? null);
 const missing = computed(() => {
@@ -101,6 +111,35 @@ async function flip(mutate: () => void): Promise<void> {
     });
 }
 
+// NOTE: the tab row is hidden while a tile is maximized and the wall while Manage is open, and it can wrap while a
+// drag shows the drop zone; keep the last size then. The sticky mode bar is zoomed, so its space comes from its
+// rendered height and its margin scaled the same way.
+function measure(): void {
+    const el = wallEl.value;
+    if (!el || !grid.value || wall.maxed || wall.dragging || !el.clientHeight) return;
+    const bar = el.querySelector<HTMLElement>('.bcbar');
+    const below = bar
+        ? (bar.getBoundingClientRect().height * (bar.offsetHeight + parseFloat(getComputedStyle(bar).marginTop))) /
+          bar.offsetHeight
+        : 0;
+    box.w = grid.value.clientWidth;
+    box.h = el.clientHeight - grid.value.offsetTop - 16 - below;
+}
+
+const sizer = new ResizeObserver(measure);
+watch(
+    () => wall.mode,
+    () => nextTick(() => flip(measure)),
+);
+watch(
+    () => modeBar.value?.$el as Element | undefined,
+    (el, old) => {
+        if (old) sizer.unobserve(old);
+        if (el) sizer.observe(el);
+    },
+    { flush: 'post' },
+);
+
 function outside(e: MouseEvent): void {
     if (wall.focused && !wall.maxed && !(e.target as Element).closest('.tile.foc, .toast')) focusSession(null);
 }
@@ -113,14 +152,19 @@ async function addShell(): Promise<void> {
 onMounted(() => {
     setAnimator(flip);
     document.addEventListener('mousedown', outside, true);
+    if (wallEl.value) sizer.observe(wallEl.value);
+    if (tabRow.value) sizer.observe(tabRow.value);
 });
 
-onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
+onBeforeUnmount(() => {
+    document.removeEventListener('mousedown', outside, true);
+    sizer.disconnect();
+});
 </script>
 
 <template>
-    <div class="wall" :class="{ maxed: wall.maxed, drag: wall.dragging }">
-        <div v-show="!wall.maxed" class="wtabs">
+    <div ref="wallEl" class="wall" :class="{ maxed: wall.maxed, drag: wall.dragging }">
+        <div v-show="!wall.maxed" ref="tabRow" class="wtabs">
             <div class="wtl" role="tablist" aria-label="Workspace di dinding">
                 <button
                     v-for="t in tabs"
@@ -171,8 +215,11 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
         <div
             ref="grid"
             class="grid"
-            :class="{ hasfoc: wall.focused && !wall.maxed }"
-            :style="{ '--ratio': wall.ratio || undefined }"
+            :class="{ hasfoc: wall.focused && !wall.maxed, small: layout && layout.tile < 300 }"
+            :style="{
+                '--ratio': wall.ratio || undefined,
+                gridTemplateColumns: layout ? `repeat(${layout.cols}, ${layout.tile}px)` : undefined,
+            }"
             @dragover="overGrid"
             @drop="dropOnGrid"
         >
@@ -206,7 +253,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                 <span class="addu" aria-hidden="true"><span class="skl" /></span>
             </button>
         </div>
-        <ModeBar v-if="wall.mode && !wall.maxed" />
+        <ModeBar v-if="wall.mode && !wall.maxed" ref="modeBar" />
         <div id="drag-ghost" class="gchip" aria-hidden="true"><span class="tally" /><span /></div>
     </div>
 </template>
