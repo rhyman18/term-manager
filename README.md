@@ -2,15 +2,17 @@
 
 A localhost web app that replaces a stack of terminal tabs. Every shell runs in a real PTY on your machine, and the browser shows all of them as a wall of live thumbnails: click a tile to type into it, double-click to maximize, group sessions into workspaces, and start saved shortcuts from the sidebar or the command palette (⌘K / Ctrl+Shift+K).
 
+![The Term Manager wall: eight live sessions in two workspaces, one failed test run and one session waiting for a password](docs/screenshot.png)
+
 - Runs on macOS and Linux (amd64 and arm64). On Windows, run the Linux build inside WSL2.
-- Listens on `127.0.0.1:7790` only, behind a login token.
+- Listens on `127.0.0.1:7790` only, behind a login. The browser it opens is already signed in.
 - Data lives in SQLite at `~/.term-manager/term-manager.sqlite` (folder 0700, file 0600), with a daily backup in `~/.term-manager/backups/` (last 14 kept).
 - Sessions stop when the server stops. After a restart, the wall offers to restore them in one click (the old screen content does not come back).
 
 ## Requirements
 
 - Go 1.27 or newer, to build the binary.
-- Node 22.18 or newer, only to build the frontend.
+- Node 22.18+, 24.11+ or 26+, only to build the frontend.
 - The daily binary needs neither.
 
 On Linux:
@@ -23,12 +25,10 @@ On Linux:
 
 ```bash
 git clone <this repository> term-manager && cd term-manager
-go mod download && npm ci
-cp .env.example .env
-npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager .
-./term-manager key:generate
-./term-manager migrate
+./install.sh
 ```
+
+The script checks Go and Node, installs the frontend packages and builds the `term-manager` binary. Then it asks whether Term Manager should start when you log in (see [Start at login](#start-at-login)); the default is no.
 
 ## Run
 
@@ -36,58 +36,47 @@ npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager .
 ./term-manager
 ```
 
-Then print the login URL and open it in your browser:
+Term Manager opens in your browser, already signed in. Press Ctrl+C to stop it.
 
-```bash
-./term-manager token
-```
+On the first start it creates `.env` with a new `APP_KEY` and creates the database. On every start it brings the database schema up to date; when that changes a database that already holds data, a copy goes to `~/.term-manager/backups/` first. The app refuses to run as root.
 
-The app refuses to run as root.
+On Linux and Windows, Chrome and Edge keep Ctrl+W, Ctrl+T and Ctrl+N for the browser tab. Install Term Manager as an app (the install button in Manage › Pengaturan, or the browser's install menu) so those keys reach the terminal. Another option is a Chromium app window: `chromium --app=http://127.0.0.1:7790/`. In Firefox, use fullscreen.
+
+### Sign in again
+
+Open `http://127.0.0.1:7790` and choose **Buka link masuk**. Term Manager opens a one-time login link (valid for 2 minutes) in your default browser. To sign in a browser that is not the default, or where no browser can open (over SSH, or on a machine without a desktop), run `./term-manager token` and open the URL it prints in that browser.
 
 ### Update
 
 ```bash
-git pull && npm ci && npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager .
-./term-manager migrate
+git pull && ./install.sh
 ```
 
-Then restart the server. The start-at-login services below run `migrate --force` on every start, so a restart is enough there.
-
-On Linux and Windows, Chrome and Edge keep Ctrl+W, Ctrl+T and Ctrl+N for the browser tab. Install Term Manager as an app (the install button in Manage › Pengaturan, or the browser's install menu) so those keys reach the terminal. Another option is a Chromium app window: `chromium --app=http://127.0.0.1:7790/`. In Firefox, use fullscreen.
+Then stop Term Manager and run `./term-manager` again. With start at login on, the script restarts it for you.
 
 ## Start at login
 
-The folder that holds `term-manager`, `.env` and `public/` is the install folder. Replace `INSTALL_DIR` in the service file with its absolute path.
+At the end, `./install.sh` asks whether Term Manager should start automatically when you log in. Answer `y` and it registers a LaunchAgent (macOS) or a systemd user unit (Linux) and starts Term Manager in the background right away. When it is already set up, the script asks to restart it so the new version runs.
 
-### macOS (LaunchAgent)
+`./term-manager` still opens it: when Term Manager already runs in the background, the command only opens your browser, signed in. Logs go to `storage/logs/term-manager.log` on macOS and to `journalctl --user -u term-manager` on Linux.
 
-```bash
-sed "s#INSTALL_DIR#$PWD#g" deploy/term-manager.plist > ~/Library/LaunchAgents/term-manager.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/term-manager.plist
-```
-
-Logs go to `storage/logs/term-manager.log`.
-
-### Linux (systemd user unit)
+To stop starting at login, remove the service file first, then stop the service (stopping it closes every session, including the one you type in):
 
 ```bash
-mkdir -p ~/.config/systemd/user
-sed "s#INSTALL_DIR#$PWD#g" deploy/term-manager.service > ~/.config/systemd/user/term-manager.service
-systemctl --user daemon-reload && systemctl --user enable --now term-manager
+rm -f ~/Library/LaunchAgents/term-manager.plist; launchctl bootout gui/$(id -u)/term-manager
 ```
 
-The unit starts after the desktop session, so sessions get `DISPLAY`, `WAYLAND_DISPLAY` and `SSH_AUTH_SOCK`. Window managers without `graphical-session.target` (i3 and similar) need two changes:
+```bash
+systemctl --user disable term-manager; rm -f ~/.config/systemd/user/term-manager.service; systemctl --user daemon-reload; systemctl --user stop term-manager
+```
 
-- Set `WantedBy=default.target` in the unit.
-- Add `dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SSH_AUTH_SOCK` to the window manager config.
-
-Sessions stop at logout, the same as on macOS.
+On Linux the unit starts with the desktop session, so sessions get `DISPLAY`, `WAYLAND_DISPLAY` and `SSH_AUTH_SOCK`. Where no `graphical-session.target` runs (WSL2, i3 and similar window managers), the script uses `default.target` instead; with i3, also add `dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SSH_AUTH_SOCK` to the window manager config. Sessions stop at logout, the same as on macOS.
 
 ### Windows (WSL2)
 
-Run the Linux build inside WSL2 and open `http://127.0.0.1:7790` in a Windows browser.
+Install and run Term Manager inside WSL2. `./term-manager` opens it in your Windows browser.
 
-- For the systemd unit, set `[boot] systemd=true` in `/etc/wsl.conf`.
+- To start it at login, set `[boot] systemd=true` in `/etc/wsl.conf` before you run `./install.sh`, then run `wsl --shutdown` in Windows and open the distro again.
 - To keep the WSL VM running, set `instanceIdleTimeout=-1` in `.wslconfig`.
 
 ## Notes
@@ -102,7 +91,7 @@ Run the Linux build inside WSL2 and open `http://127.0.0.1:7790` in a Windows br
 npm run dev
 ```
 
-This starts Air and Vite. Air restarts kill every PTY session, so check shutdown and exit codes with the built binary instead.
+Run `./install.sh` once first. `npm run dev` starts Air and Vite. Air restarts kill every PTY session, so check shutdown and exit codes with the built binary instead.
 
 Checks:
 

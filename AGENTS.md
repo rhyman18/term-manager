@@ -6,13 +6,13 @@ Stack: Laravel for Go v0.4.0 (beta, pinned) + Inertia v3 + Vue 3 + TypeScript + 
 
 ## Project Layout
 
-- `main.go` — snapshots the process environment before Laravel loads `.env`, refuses to run as root, and builds the terminal manager.
+- `main.go` — snapshots the process environment before Laravel loads `.env`, refuses to run as root, works from its install folder (found by `deploy/term-manager.plist`), creates `.env` with an `APP_KEY` when it is missing (`bootstrap/env.go`), refuses to serve an unbuilt frontend, migrates before `serve` (`bootstrap/migrate.go`, after a backup when the database already holds data), and builds the terminal manager.
 - `bootstrap/app.go` — application options: routes, middleware, drivers, migrations, commands, schedule, services. `bootstrap/database.go` resolves the SQLite path.
 - `routes/web.go` — every route (pages, JSON endpoints, WebSocket). There are no API or broadcast routes.
 - `handlers/<resource>/` — thin HTTP handlers: validate, call an action or store, respond.
 - `actions/` — business operations that span tables or terminals (launch a workspace, close sessions, restore).
 - `store/` — raw, parameterized SQL per table (`store/shortcuts.go`, …). The only place that talks to the database.
-- `access/` — host allowlist, token login, auth middleware, security headers.
+- `access/` — host allowlist, token login, one-time login links that only a program of the same OS user may use (`link.go`, `peer_*.go`), the browser opener (`browser.go`), auth middleware, security headers.
 - `terminals/` — PTY sessions, replay ring buffer, OSC 133 and mode scanner, echo (sudo) watcher, WebSocket endpoint, shell integration scripts in `terminals/shell/`. OS-specific code lives in `*_darwin.go` / `*_linux.go`.
 - `backup/` — daily `VACUUM INTO` backups.
 - `commands/` — console commands (`token`) and the schedule.
@@ -23,11 +23,11 @@ Stack: Laravel for Go v0.4.0 (beta, pinned) + Inertia v3 + Vue 3 + TypeScript + 
 
 ## Commands
 
-- Install: `go mod download && npm ci`
+- Install (checks Go and Node, `npm ci`, `npm run build`, `go build`, then asks whether to start at login and registers `deploy/` with `INSTALL_DIR` filled in): `./install.sh`. Never answer yes on the developer's machine while testing.
 - Dev server (Air + Vite): `npm run dev`. Air restarts kill every PTY session, so never verify shutdown, exit codes or WebSocket `exit` messages under it.
-- Build and run the real binary: `npm run build && CGO_ENABLED=0 go build -trimpath -o term-manager . && ./term-manager`
-- Create or update the database schema: `./term-manager migrate` (the server does not migrate on start; the deploy units run `migrate --force` before each start)
-- Print the login URL: `./term-manager token`
+- Run the real binary: `./term-manager`. When a Term Manager already answers on the port, it only opens the browser and exits. A start from a terminal opens the default browser on a one-time login link; a start under launchd, systemd, `npm run dev` or with redirected stdout does not. Point `HOME` (or `DATABASE_URL`) at a scratch folder when testing so the real database stays untouched.
+- Database schema: the server migrates on start, after a backup when the database already holds data. `./term-manager migrate` does the same without serving. Under a service, a failed migration exits 0 (no restart loop) and a busy port exits 1 (retry).
+- Print the permanent login URL: `./term-manager token` (for a browser that is not the default, or machines where no browser can open).
 - Go tests: `go test ./...` (`go test -race ./...` before committing; filter with `-run`, e.g. `go test ./terminals -run TestEcho`)
 - Linux compile gate (run from macOS before every Go commit): `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./... && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...`
 - Vet / format Go: `go vet ./...`, `gofmt -w .`
