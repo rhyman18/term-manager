@@ -159,19 +159,13 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside, true));
                 </template>
                 <template v-else><IconX class="ic" />Lepas di sini untuk menutup</template>
             </div>
-            <div v-else-if="workspace && shown.length && missing" class="wact">
+            <div v-else-if="workspace && missing" class="wact">
                 <button type="button" @click="openWorkspace(workspace)">
-                    <IconPlayerPlay class="ic" />Jalankan yang belum jalan ({{ missing }})
+                    <IconPlayerPlay class="ic" />
+                    <template v-if="shown.length">Jalankan yang belum jalan ({{ missing }})</template>
+                    <template v-else>Jalankan {{ workspace.name }}</template>
                 </button>
             </div>
-        </div>
-
-        <div v-if="!shown.length && !wall.maxed" class="empty">
-            <p v-if="wall.view === 'all'">Belum ada sesi. Mulai shell di bawah, atau buka workspace dari sidebar.</p>
-            <p v-else>Tidak ada sesi berjalan di sini.</p>
-            <button v-if="workspace" type="button" class="pri" @click="openWorkspace(workspace)">
-                <IconPlayerPlay class="ic" />Jalankan {{ workspace.name }}
-            </button>
         </div>
 
         <div
